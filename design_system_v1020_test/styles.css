@@ -321,10 +321,3 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .seg.days7{display:grid;grid-template-columns:repeat(4,1fr)}
 
 .edic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border-radius:50%;background:var(--out-bg);color:var(--out-fg)}
-/* list rows with a delete button (admin) */
-.card.rowc{flex-direction:row;align-items:center;gap:var(--space-2);padding:0 var(--space-4) 0 var(--space-3)}
-.card.rowc .rowmain{flex:1;min-width:0;background:none;border:0;font:inherit;color:inherit;text-align:right;cursor:pointer;padding:var(--space-4) 0}
-.delic{flex:none;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;border:0;background:var(--no-bg);color:var(--no-fg);cursor:pointer}
-.arowc{display:flex;align-items:center;gap:var(--space-2);border-top:1px solid var(--line)}
-.arowc:first-child{border-top:0}
-.arowc .arow{flex:1;min-width:0;border-top:0}
