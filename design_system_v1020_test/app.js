@@ -52,10 +52,10 @@ var CLOCKS=[
  {k:'e',label:"11.11 · 18:30, אחרי ג'ודו",iso:'2026-11-11T18:30'}
 ];
 var ROLES=[
- {k:'michal',name:'מיכל לוי',sub:'הורה · הילד: נועם',tint:'aqua'},
+ {k:'michal',name:'מיכל לוי',sub:'הורה · הילדים: נועם ומאיה',tint:'aqua'},
  {k:'sharon',name:'שרון ברק',sub:'הורה מסיע · הילד: גל',tint:'sky'},
- {k:'dana',name:'דנה כהן',sub:'הורה מסיע',tint:'sky'},
- {k:'yael',name:'יעל מור',sub:'הורה מסיע',tint:'sky'},
+ {k:'dana',name:'דנה כהן',sub:'הורה מסיע · הילד: רון',tint:'sky'},
+ {k:'yael',name:'יעל מור',sub:'הורה מסיע · הילדה: תמר',tint:'sky'},
  {k:'noam',name:'נועם לוי',sub:'ילד',tint:'blush'},
  {k:'admin',name:'מנהל החוג',sub:'ניהול הורים, ילדים וחוגים',tint:'lilac'}
 ];
@@ -69,8 +69,8 @@ function seed(){
   parents:{
    michal:{id:'michal',name:'מיכל לוי',phone:'050-0000001',email:'',addr:'רחוב הדוגמה 1',area:'רמת אביב',drive:false,lic:0,ins:0,bg:0,ver:null,child:'noam'},
    sharon:{id:'sharon',name:'שרון ברק',phone:'050-0000002',email:'',addr:'רחוב הדוגמה 2',area:'רמת אביב',drive:true,lic:1,ins:1,bg:0,ver:'1.11.2026',child:'gal'},
-   dana:{id:'dana',name:'דנה כהן',phone:'050-0000003',email:'',addr:'רחוב הדוגמה 3',area:'רמת אביב',drive:true,lic:1,ins:1,bg:0,ver:'1.11.2026',child:null},
-   yael:{id:'yael',name:'יעל מור',phone:'050-0000004',email:'',addr:'רחוב הדוגמה 4',area:'רמת גן',drive:true,lic:1,ins:1,bg:0,ver:'2.11.2026',child:null},
+   dana:{id:'dana',name:'דנה כהן',phone:'050-0000003',email:'',addr:'רחוב הדוגמה 3',area:'רמת אביב',drive:true,lic:1,ins:1,bg:0,ver:'1.11.2026',child:'ron'},
+   yael:{id:'yael',name:'יעל מור',phone:'050-0000004',email:'',addr:'רחוב הדוגמה 4',area:'רמת גן',drive:true,lic:1,ins:1,bg:0,ver:'2.11.2026',child:'tamar'},
    or:{id:'or',name:'אור דגן',phone:'050-0000005',email:'',addr:'רחוב הדוגמה 5',area:'רמת אביב',drive:false,lic:0,ins:0,bg:0,ver:null,child:'yuval'},
    avi:{id:'avi',name:'אבי מזרחי',phone:'050-0000006',email:'',addr:'רחוב הדוגמה 6',area:'פלורנטין',drive:false,lic:1,ins:0,bg:0,ver:null,child:null},
    merav:{id:'merav',name:'מירב כהן',phone:'050-0000007',email:'',addr:'רחוב הדוגמה 7',area:'נווה צדק',drive:false,lic:0,ins:0,bg:0,ver:null,child:null}
@@ -78,7 +78,10 @@ function seed(){
   kids:{
    noam:{id:'noam',name:'נועם לוי',acts:['bb','judo','art'],area:'רמת אביב',parent:'michal',addr:'רחוב הדוגמה 1',notes:'',active:true},
    gal:{id:'gal',name:'גל ברק',acts:['bb'],area:'רמת אביב',parent:'sharon',addr:'רחוב הדוגמה 2',notes:'',active:true},
-   yuval:{id:'yuval',name:'יובל דגן',acts:['bb'],area:'רמת אביב',parent:'or',addr:'רחוב הדוגמה 5',notes:'',active:true}
+   yuval:{id:'yuval',name:'יובל דגן',acts:['bb'],area:'רמת אביב',parent:'or',addr:'רחוב הדוגמה 5',notes:'',active:true},
+   maya:{id:'maya',name:'מאיה לוי',acts:['bb','art'],area:'רמת אביב',parent:'michal',addr:'רחוב הדוגמה 1',notes:'',active:true},
+   ron:{id:'ron',name:'רון כהן',acts:['art'],area:'רמת אביב',parent:'dana',addr:'רחוב הדוגמה 3',notes:'',active:true},
+   tamar:{id:'tamar',name:'תמר מור',acts:['art'],area:'רמת גן',parent:'yael',addr:'רחוב הדוגמה 4',notes:'',active:true}
   },
   rides:[
    {id:'r1',dir:'to',act:'bb',date:'2026-11-09',time:'17:00',driver:'sharon',area:'רמת אביב',total:3,free:1,dchild:'gal',status:'open',arr:{}},
@@ -97,19 +100,20 @@ function seed(){
    {n:2,from:'or',act:'bb',kid:'yuval',at:'2026-11-08T08:20',text:'תודה דנה! ליובל כבר סודרה הסעה.'},
    {n:3,from:'yael',act:'judo',kid:null,at:'2026-11-08T08:41',text:'ביום רביעי אני מסיעה לג׳ודו הלוך וחזור, יש מקום לעוד ילד.'},
    {n:4,from:'sharon',act:'bb',kid:'gal',at:'2026-11-08T09:10',text:'מזכירה שההסעה של חוג כדורסל יוצאת 10 דקות מוקדם יותר.'},
-   {n:5,from:'michal',act:'judo',kid:'noam',at:'2026-11-08T09:32',text:'תודה יעל, שלחתי בקשה לג׳ודו.'}
+   {n:5,from:'michal',act:'judo',kid:'noam',at:'2026-11-08T09:32',text:'תודה יעל, שלחתי בקשה לג׳ודו.'},
+   {n:6,from:'admin',act:'art',kid:null,at:'2026-11-08T10:05',text:'עדכון ממנהל החוג: חוג האמנות מתחיל מחר בשעה 17:00.'}
   ],
   seq:10
  };
 }
 /* ================= state + persistence ================= */
-var KEY='saferide-v1020-test';
+var KEY='saferide-v1020-test-d3';
 function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.D&&j.D.rides)return j}catch(e){}return null}
 var saved=load();
 var D=saved?saved.D:seed();
 if(!D.talk)D.talk=seed().talk;
 var S={role:saved?saved.role:null,clock:saved?saved.clock:'a',theme:saved?saved.theme:'auto',motion:saved&&saved.motion||'auto',
- tab:'home',homeTab:'week',rideTab:null,view:null,modal:null,open:null,form:null,errs:{},q:{},annTab:'new',notifTab:'alerts',talkDraft:'',talkAct:'',admTab:'dash',sig:'',focus:null,joinAct:'',cards:{},futWeeks:8,flash:null};
+ tab:'home',kidSel:'all',homeTab:'week',rideTab:null,view:null,modal:null,open:null,form:null,errs:{},q:{},annTab:'new',notifTab:'alerts',talkDraft:'',talkAct:'',admTab:'dash',sig:'',focus:null,joinAct:'',cards:{},futWeeks:8,flash:null};
 S.chat={msgs:[],draft:''};
 var T0=Date.now();
 var root=document.getElementById('root');
@@ -133,7 +137,24 @@ function me(){return D.parents[S.role]||null}
 function isKid(){return S.role==='noam'}
 function isAdmin(){return S.role==='admin'}
 function kind(){return isAdmin()?'admin':isKid()?'kid':'parent'}
-function kidOf(u){return u&&u.child?D.kids[u.child]:null}
+/* a parent can have several children. S.kidSel is 'all' or one child id, and it filters home, rides and notifications. kidOf = the selected child, or the first one when all are shown. */
+function myKids(u){return u?kidsOf(u.id).map(function(id){return D.kids[id]}):[]}
+function selKids(u){var ks=myKids(u);if(S.kidSel&&S.kidSel!=='all'){var s=ks.filter(function(k){return k.id===S.kidSel});if(s.length)return s}return ks}
+function kidOf(u){return selKids(u)[0]||null}
+/* the child of u who is registered to the class (pref first), or null */
+function kidIn(u,actId,pref){var ks=myKids(u).filter(function(k){return k.acts.indexOf(actId)>=0});return ks.filter(function(k){return k.id===pref})[0]||ks[0]||null}
+function kidNames(ks){var n=ks.map(function(k){return esc(first(k.name))});return n.length<2?n.join(''):n.slice(0,-1).join(', ')+' ו'+n[n.length-1]}
+function whoL(u){var ks=selKids(u);return ks.length===1?'ל'+esc(first(ks[0].name)):'לילדים'}
+function whoOf(u){var ks=selKids(u);return ks.length===1?'של '+esc(first(ks[0].name)):'של הילדים'}
+/* a ride is relevant to the selected child when it is in one of their classes (or carries them). Shown unfiltered when all children are selected. */
+function rideOfSel(r,u){var ks=myKids(u),sel=selKids(u);if(ks.length<2||sel.length===ks.length)return true;var k=sel[0];return k.acts.indexOf(r.act)>=0||r.dchild===k.id}
+function kidChips(u){
+ var ks=myKids(u);if(ks.length<2)return '';
+ var sel=selKids(u),all=sel.length===ks.length;
+ return '<div class="kidf" role="group" aria-label="סינון לפי ילד">'+
+  '<button type="button" class="kf" aria-pressed="'+all+'"'+da('kidSel',{v:'all'})+'>'+(all?ic('check',16):'')+'כל הילדים</button>'+
+  ks.map(function(k){var on=!all&&sel[0].id===k.id;return '<button type="button" class="kf" aria-pressed="'+on+'"'+da('kidSel',{v:k.id})+'>'+(on?ic('check',16):'')+esc(first(k.name))+'</button>'}).join('')+'</div>';
+}
 function first(n){return String(n).split(' ')[0]}
 function act(k){return D.acts[k]}
 function ini(n){var p=String(n).trim().split(/\s+/);return (p[0]?p[0][0]:'')+(p[1]?p[1][0]:'')}
@@ -209,7 +230,7 @@ function Screen(o){
   '<div class="hd-top">'+(o.back?'<button type="button" class="circ" data-a="'+(o.back===true?'back':o.back)+'" aria-label="חזרה">'+ic('fwd',24)+'</button>':'<span class="sp"></span>')+
   '<button type="button" class="demo" data-a="demo">'+ic('sliders',16)+'מצב הדגמה</button>'+
   '<span class="acts">'+(o.actions||'<span class="sp"></span>')+'</span></div>'+
-  (o.kicker?'<div class="kick">'+o.kicker+'</div>':'')+'<h1 class="t1">'+o.title+'</h1>'+
+  (o.kicker?'<div class="kick">'+o.kicker+'</div>':'')+'<h1 class="t1">'+o.title+'</h1>'+(o.chips||'')+
   (o.bubble?'<div class="bubble">'+o.bubble+'</div>':'')+
   RidiBtn(size,o.look)+'</header>'+
   '<main class="sheet'+(o.nav?' hasnav':'')+'"><div class="stack">'+o.body+'</div></main>';
@@ -309,15 +330,16 @@ function pendingFor(uid){
  return l;
 }
 function eligible(r,u){return r.status==='open'&&r.free>0&&rdt(r)>=now()&&r.driver!==u.id}
-function annFor(u){var k=kidOf(u);return D.ann.filter(function(a){return a.status==='sent'&&(a.aud==='all'||(k&&k.acts.indexOf(a.aud)>=0))})}
+function annFor(u){var ks=selKids(u);return D.ann.filter(function(a){return a.status==='sent'&&(a.aud==='all'||ks.some(function(k){return k.acts.indexOf(a.aud)>=0}))})}
 function kidRides(kid){return D.rides.filter(function(r){return r.status!=='cancelled'&&approvedKids(r).indexOf(kid)>=0}).sort(function(a,b){return rdt(a)-rdt(b)})}
 function notifsFor(u){
  var out=[];if(!u||isAdmin()||isKid())return out;
  annFor(u).forEach(function(a){out.push({t:'ann',a:a})});
- var k=kidOf(u);
- if(k)kidRides(k.id).forEach(function(r){if(r.status==='completed')out.push({t:'done',r:r})});
+ selKids(u).forEach(function(k){kidRides(k.id).forEach(function(r){if(r.status==='completed')out.push({t:'done',r:r,k:k})})});
  return out;
 }
+/* a parent who is allowed to drive must be linked to a child (data rule, 9.12.2026) */
+function kidsOf(pid){return Object.keys(D.kids).filter(function(k){return D.kids[k].parent===pid})}
 function syncChild(pid){var p=D.parents[pid];if(!p)return;var ks=Object.keys(D.kids).filter(function(k){return D.kids[k].parent===pid});p.child=ks[0]||null}
 /* the plan of a kid: one slot per activity+date, each with an out and a back side */
 function plan(kid){
@@ -402,7 +424,7 @@ function planRows(s){
 function guardCard(r,kid){
  var a=arrInfo(r,kid.id),n=esc(first(kid.name));
  if(a)return '<div class="card verified"><div class="act-hd"><div class="actic" style="background:var(--ok-bg);color:var(--ok-fg)">'+ic('shield',24)+'</div><div class="grow"><h3 class="t4">'+n+' הגיע בבטחה</h3><div class="cap mut">'+DIR[r.dir].n+' · '+esc(act(r.act).full)+' · אושר '+(a.who==='child'?'על ידי הילד':'על ידי ההורה')+' ב-'+hhmm(a.at)+'</div></div></div></div>';
- return '<div class="card"><div class="act-hd"><div class="actic">'+ic('flag',24)+'</div><div class="grow"><h3 class="t4">האם '+n+' הגיע ליעד?</h3><div class="cap mut">'+DIR[r.dir].n+' · '+esc(act(r.act).full)+' · '+r.time+'</div></div></div>'+Btn('הגענו בבטחה',{v:'success',icon:'shield',a:'guardArrive',d:{id:r.id}})+'</div>';
+ return '<div class="card"><div class="act-hd"><div class="actic">'+ic('flag',24)+'</div><div class="grow"><h3 class="t4">האם '+n+' הגיע ליעד?</h3><div class="cap mut">'+DIR[r.dir].n+' · '+esc(act(r.act).full)+' · '+r.time+'</div></div></div>'+Btn('הגענו בבטחה',{v:'success',icon:'shield',a:'guardArrive',d:{id:r.id,kid:kid.id}})+'</div>';
 }
 function dayAdd(d,n){var x=new Date(d.getTime());x.setDate(x.getDate()+n);return x}
 /* the week runs Sunday to Saturday; "this week" ends on the coming Saturday */
@@ -411,7 +433,7 @@ function dayDiff(a,b){return Math.round((new Date(a+'T12:00')-new Date(b+'T12:00
 /* one slot per activity+date: class occurrences, requests and own rides of the kid, and open rides to join */
 function homeSlots(u,k){
  var today=dstr(now()),end=dstr(dayAdd(now(),7*S.futWeeks)),m={};
- function slot(a,d){var key=a+'|'+d;return m[key]||(m[key]={key:key,act:a,date:d,q:null,own:{to:null,from:null},m:null})}
+ function slot(a,d){var key=k.id+'|'+a+'|'+d;return m[key]||(m[key]={key:key,kid:k.id,act:a,date:d,q:null,own:{to:null,from:null},m:null})}
  for(var i=0;;i++){
   var dt=dayAdd(now(),i),ds=dstr(dt);if(ds>end)break;
   k.acts.forEach(function(a){if(D.acts[a]&&D.acts[a].days.indexOf(DAYS[dt.getDay()])>=0)slot(a,ds)});
@@ -433,14 +455,19 @@ function homeSlots(u,k){
   return s;
  }).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(act(a.act).start<act(b.act).start?-1:1)});
 }
+function kidSlots(u){
+ var l=[];selKids(u).forEach(function(k){l=l.concat(homeSlots(u,k))});
+ return l.sort(function(a,b){var x=act(a.act).start,y=act(b.act).start;return a.date<b.date?-1:a.date>b.date?1:x<y?-1:x>y?1:kidsOf(u).indexOf(a.kid)-kidsOf(u).indexOf(b.kid)});
+}
 function togLabel(name,date,open){return name+', '+date+', '+(open?'פתוח. לחצו לקיפול.':'מקופל. לחצו לפתיחה.')}
 /* home card: header is the fold button, the rest folds away */
 function HomeCard(s,k,defOpen){
- var a=act(s.act),id='c-'+s.act+'-'+s.date,dt=wd(s.date);
+ k=D.kids[s.kid]||k;
+ var a=act(s.act),id='c-'+s.kid+'-'+s.act+'-'+s.date,dt=wd(s.date),multi=myKids(me()).length>1,sub=dt+(multi?' · '+esc(first(k.name)):'');
  if(s.state==='empty'){
-  return '<article class="card act" data-card="'+esc(s.key)+'"><div class="act-hd"><div class="actic">'+ic(a.icon||'ball',26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+dt+'</div></div></div>'+
+  return '<article class="card act" data-card="'+esc(s.key)+'"><div class="act-hd"><div class="actic">'+ic(a.icon||'ball',26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+sub+'</div></div></div>'+
    '<p class="bsm mut">אין עדיין הסעות. כשתיפתח הסעה היא תופיע כאן.</p>'+
-   '<div class="btns">'+Btn('פתיחת הסעה',{icon:'car',a:'openRideFor',d:{act:s.act,date:s.date}})+Btn('להצטרף להסעה',{v:'secondary',a:'openJoin',d:{act:s.act,date:s.date}})+'</div></article>';
+   '<div class="btns">'+Btn('פתיחת הסעה',{icon:'car',a:'openRideFor',d:{act:s.act,date:s.date,kid:s.kid}})+Btn('להצטרף להסעה',{v:'secondary',a:'openJoin',d:{act:s.act,date:s.date,kid:s.kid}})+'</div></article>';
  }
  var rows,why='',extra='',btn='',chipH='',sum='',st=s.state,q=s.q,kn=esc(first(k.name));
  if(q){
@@ -449,7 +476,7 @@ function HomeCard(s,k,defOpen){
   chipH=StatusChip(st==='settled'?'approved':st,null,true);
   if(st==='settled'){extra=Note(kn+' מסודר בשני הכיוונים.','ok');sum='הלוך: '+esc(D.parents[o.driver].name)+' · חזור: '+esc(D.parents[b.driver].name)}
   else if(st==='pending'){extra=Note('אישור בכיוון אחד הוא זמני. הילד מסודר רק כששני הכיוונים מאושרים.','info');sum='הבקשה ממתינה לאישור'}
-  else{extra=Note(endText(q),'no');sum='הבקשה נדחתה';btn=Btn('שליחת בקשה חדשה',{v:'secondary',a:'newReq',d:{act:s.act,date:s.date}})}
+  else{extra=Note(endText(q),'no');sum='הבקשה נדחתה';btn=Btn('שליחת בקשה חדשה',{v:'secondary',a:'newReq',d:{act:s.act,date:s.date,kid:s.kid}})}
  }else if(st==='settled'){
   rows=[RideRow(s.own.to,{}),RideRow(s.own.from,{})];chipH=StatusChip('approved',null,true);
   extra=Note(kn+' מסודר בשני הכיוונים.','ok');sum='הלוך: '+esc(D.parents[s.own.to.driver].name)+' · חזור: '+esc(D.parents[s.own.from.driver].name);
@@ -460,13 +487,13 @@ function HomeCard(s,k,defOpen){
   var more=function(x,dir){return x.cands.length>(x.locked?0:1)?'<p class="cap mut">יש עוד '+(x.cands.length-(x.locked?0:1))+' אפשרויות ב'+DIR[dir].n+'. הבחירה במסך הבא.</p>':''};
   rows=[RideRow(o2,{dir:'to',sub:lk(mm.to)}),RideRow(b2,{dir:'from',sub:lk(mm.from)})];
   why=whyMatch(mm);extra=more(mm.to,'to')+more(mm.from,'from');
-  btn=both?Btn('בקשת הצטרפות · הלוך + חזור',{a:'openJoin',d:{act:s.act,date:s.date}}):Btn(!o2?'ממתינים להסעת הלוך':'ממתינים להסעת חזור',{dis:true});
+  btn=both?Btn('בקשת הצטרפות · הלוך + חזור',{a:'openJoin',d:{act:s.act,date:s.date,kid:s.kid}}):Btn(!o2?'ממתינים להסעת הלוך':'ממתינים להסעת חזור',{dis:true});
   sum=both?'יש הסעות להצטרפות':o2?'יש הסעת הלוך בלבד':'יש הסעת חזור בלבד';
  }
  var open=S.cards.hasOwnProperty(s.key)?S.cards[s.key]:defOpen;
  return '<article class="card act" data-card="'+esc(s.key)+'">'+
-  '<button type="button" class="act-hd tog" aria-expanded="'+open+'" aria-controls="'+id+'" aria-label="'+esc(togLabel(a.full,dt,open))+'"'+da('toggleCard',{key:s.key,name:a.full,date:dt})+'>'+
-  '<div class="actic">'+ic(a.icon||'ball',26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+dt+'</div><div class="bsm mut sum">'+sum+'</div></div>'+chipH+'<span class="chev">'+ic('down',22)+'</span></button>'+
+  '<button type="button" class="act-hd tog" aria-expanded="'+open+'" aria-controls="'+id+'" aria-label="'+esc(togLabel(a.full,sub.replace(/&[a-z]+;/g,''),open))+'"'+da('toggleCard',{key:s.key,name:a.full,date:dt})+'>'+
+  '<div class="actic">'+ic(a.icon||'ball',26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+sub+'</div><div class="bsm mut sum">'+sum+'</div></div>'+chipH+'<span class="chev">'+ic('down',22)+'</span></button>'+
   '<div class="cwrap'+(open?'':' closed')+'" id="'+id+'"><div class="cin"><div class="cbd">'+(why?Why(why):'')+'<div class="rows">'+rows.join('')+'</div>'+extra+btn+'</div></div></div></article>';
 }
 function weekTitle(date,wEnd){
@@ -476,19 +503,19 @@ function weekTitle(date,wEnd){
 /* ================= parent: home ================= */
 function viewHome(){
  /* home shows every class of the child in both tabs, whether or not a ride is arranged. "ניהול הסעות" > "להצטרף להסעה" lists only the classes that still need a join request. */
- var u=me(),k=kidOf(u),wEnd=weekEnd(),all=k?homeSlots(u,k):[],wk=all.filter(function(s){return s.date<=wEnd}),fu=all.filter(function(s){return s.date>wEnd}),t=S.homeTab==='future'?'future':'week',body='';
+ var u=me(),ks=selKids(u),k=ks[0]||null,wEnd=weekEnd(),all=kidSlots(u),wk=all.filter(function(s){return s.date<=wEnd}),fu=all.filter(function(s){return s.date>wEnd}),t=S.homeTab==='future'?'future':'week',body='';
  var pend=all.filter(function(s){return s.state==='pending'}).length,hasPlan=all.some(function(s){return s.state==='settled'||s.state==='pending'});
  var jw=wk.filter(function(s){return s.state==='join'}).length,jf=fu.filter(function(s){return s.state==='join'}).length,jt=jw+jf;
- var bub=pend?'יש בקשה שממתינה לאישור המסיעים.':jt&&k?'מצאתי הסעות שמתאימות ל'+esc(first(k.name))+'.':hasPlan&&k?'ההסעות של '+esc(first(k.name))+' מסודרות.':'אין עדיין הסעות. כשתיפתח הסעה שמתאימה, היא תופיע כאן.';
+ var bub=pend?'יש בקשה שממתינה לאישור המסיעים.':jt&&k?'מצאתי הסעות שמתאימות '+whoL(u)+'.':hasPlan&&k?'ההסעות '+whoOf(u)+' מסודרות.':'אין עדיין הסעות. כשתיפתח הסעה שמתאימה, היא תופיע כאן.';
  body+=Tabs([['week','השבוע',jw||'',jw?'השבוע, '+jw+(jw===1?' הסעה להצטרפות':' הסעות להצטרפות'):''],['future','חוגים עתידיים',jf||'',jf?'חוגים עתידיים, '+jf+(jf===1?' הסעה להצטרפות':' הסעות להצטרפות'):'']],t,'homeTab');
  if(!k)body+=Note('אין ילד משויך לחשבון. מנהל החוג משייך ילדים להורים.','info','info');
- else if(t==='week')body+=weekBody(u,k,wk);
+ else if(t==='week')body+=weekBody(u,ks,wk);
  else body+=futureBody(k,fu,wEnd,true);
- return Screen({role:'parent',kicker:k?'הורה של '+esc(first(k.name)):'הורה',title:'שלום, '+esc(first(u.name)),bubble:bub,mascot:72,look:'right',actions:profBtn(),nav:'home',body:body});
+ return Screen({role:'parent',kicker:k?'הורה של '+kidNames(ks):'הורה',title:'שלום, '+esc(first(u.name)),chips:kidChips(u),bubble:bub,mascot:72,look:'right',actions:profBtn(),nav:'home',body:body});
 }
-function weekBody(u,k,wk){
- var h='';
- kidRides(k.id).forEach(function(r){if(windowState(r)==='open'&&r.status!=='cancelled')h+=guardCard(r,k)});
+function weekBody(u,ks,wk){
+ var h='',k=ks[0];
+ ks.forEach(function(kd){kidRides(kd.id).forEach(function(r){if(windowState(r)==='open'&&r.status!=='cancelled')h+=guardCard(r,kd)})});
  var an=annFor(u)[0];if(an)h+=annCard(an);
  wk.forEach(function(s){h+=HomeCard(s,k,true)});
  if(!wk.length)h+=Empty('cal','אין חוגים השבוע','',Btn('לחוגים עתידיים',{v:'secondary',a:'homeTab',d:{v:'future'},inline:true}));
@@ -508,7 +535,7 @@ function futureBody(k,fu,wEnd,emptyMsg){
 }
 /* "ניהול הסעות" > "להצטרף להסעה": class cards that still need a join request, this week first, then later weeks */
 function joinBody(u,k){
- var wEnd=weekEnd(),l=homeSlots(u,k).filter(isJoinSlot),wk=l.filter(function(s){return s.date<=wEnd}),fu=l.filter(function(s){return s.date>wEnd}),h='';
+ var wEnd=weekEnd(),l=kidSlots(u).filter(isJoinSlot),wk=l.filter(function(s){return s.date<=wEnd}),fu=l.filter(function(s){return s.date>wEnd}),h='';
  if(wk.length){h+='<div class="sec-t"><h2 class="t4">השבוע</h2></div>';wk.forEach(function(s){h+=HomeCard(s,k,true)})}
  if(!l.length)h+=Empty('cal','אין חוגים להצטרפות כרגע.','מנהל החוג מעדכן את לוח החוגים. כשתיפתח הסעה שמתאימה, היא תופיע כאן.');
  return h+futureBody(k,fu,wEnd,false);
@@ -527,13 +554,22 @@ function talkCtx(m){
 /* classes the sender can write about: the classes of their child, or all classes for a parent without a child */
 var ADMIN_U={id:'admin',name:'מנהל החוג'};
 function talkUser(){return me()||(isAdmin()?ADMIN_U:null)}
-function talkActs(u){var k=kidOf(u);return k&&k.acts.length?k.acts.filter(function(a){return D.acts[a]}):Object.keys(D.acts)}
+function talkActs(u){var l=[];selKids(u).forEach(function(k){k.acts.forEach(function(a){if(D.acts[a]&&l.indexOf(a)<0)l.push(a)})});return l.length?l:Object.keys(D.acts)}
 function talkBubble(m,u){
  var p=D.parents[m.from],own=!!u&&m.from===u.id,nm=p?p.name:m.from===ADMIN_U.id?ADMIN_U.name:'משתמש לא ידוע';
  return '<div class="bub '+(own?'own':'oth')+'"><div class="bn" style="color:'+nameClr(String(m.from))+'">'+esc(nm)+'</div>'+talkCtx(m)+'<div class="bt">'+esc(m.text)+'</div><div class="bm">'+hhmm(new Date(m.at))+'</div></div>';
 }
+/* a parent sees only messages that are relevant to them: from the classes their child is registered to, written by the class manager, or their own. The manager sees everything. */
+function talkVisible(m,u){
+ if(isAdmin())return true;
+ if(!u)return false;
+ if(m.from===ADMIN_U.id)return true;
+ var ks=myKids(u),sel=selKids(u);
+ if(m.from===u.id&&(!ks.length||sel.length===ks.length))return true;
+ return !!m.act&&sel.some(function(k){return k.acts.indexOf(m.act)>=0});
+}
 function talkBody(u){
- var list=D.talk.slice().sort(function(a,b){return b.n-a.n}),h='',acts=talkActs(u),sel=acts.indexOf(S.talkAct)>=0?S.talkAct:acts[0],k=kidOf(u);
+ var list=D.talk.filter(function(m){return talkVisible(m,u)}).sort(function(a,b){return b.n-a.n}),h='',acts=talkActs(u),sel=acts.indexOf(S.talkAct)>=0?S.talkAct:acts[0],k=kidIn(u,sel,S.kidSel);
  h+='<form class="card talkf" data-submit="talk"><div class="field"><label for="talkAct">'+ic('ball')+'חוג</label><select id="talkAct" class="in">'+acts.map(function(a){return '<option value="'+esc(a)+'"'+(a===sel?' selected':'')+'>'+esc(act(a).full)+'</option>'}).join('')+'</select></div>'+(k?'<p class="cap mut">הילד שיופיע בהודעה: '+esc(k.name)+'</p>':'')+'<div class="field"><label for="talkIn">הודעה לקבוצה</label><textarea id="talkIn" class="in" rows="2" maxlength="'+TALK_MAX+'" placeholder="כתבו הודעה (טקסט בלבד)">'+esc(S.talkDraft)+'</textarea></div>'+
   '<button type="submit" class="btn primary block">'+ic('send')+'שליחה</button></form>';
  h+='<div class="talk" aria-label="הודעות, החדשה ביותר למעלה">'+(list.length?list.map(function(m){return talkBubble(m,u)}).join(''):Empty('mega','עוד אין הודעות','תהיו הראשונים לכתוב.'))+'</div>';
@@ -543,7 +579,7 @@ function sendTalk(){
  var u=talkUser(),i=document.getElementById('talkIn'),t=String(i?i.value:S.talkDraft).replace(/\r\n?/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,TALK_MAX);
  if(!u)return;
  if(!t){toast('כתבו הודעה לפני השליחה.');return}
- var sa=document.getElementById('talkAct'),acts=talkActs(u),a=sa&&acts.indexOf(sa.value)>=0?sa.value:(acts.indexOf(S.talkAct)>=0?S.talkAct:acts[0]),k=kidOf(u);
+ var sa=document.getElementById('talkAct'),acts=talkActs(u),a=sa&&acts.indexOf(sa.value)>=0?sa.value:(acts.indexOf(S.talkAct)>=0?S.talkAct:acts[0]),k=kidIn(u,a,S.kidSel);
  D.seq++;var d=new Date(now().getTime()+(Date.now()-T0));D.talk.push({n:D.seq,from:u.id,at:dstr(d)+'T'+hhmm(d),act:a,kid:k?k.id:null,text:t});
  S.talkDraft='';S.notifTab='talk';render();
 }
@@ -554,18 +590,18 @@ function viewNotifs(){
  var u=me(),l=notifsFor(u),t=S.notifTab==='talk'?'talk':'alerts',h=Tabs([['alerts','התראות',l.length||'',l.length?'התראות, '+l.length+' חדשות':''],['talk','לוח הודעות שיתופי']],t,'notifTab');
  if(t==='talk'){
   h+=talkBody(u);
-  return Screen({role:'parent',kicker:'הודעות בין ההורים',title:'התראות',back:true,nav:'notifs',actions:profBtn(),body:h});
+  return Screen({role:'parent',kicker:'הודעות בין ההורים',title:'התראות',back:true,nav:'notifs',chips:kidChips(u),actions:profBtn(),body:h});
  }
  if(!l.length)h+=Empty('bell','אין התראות חדשות');
  l.forEach(function(n){
   if(n.t==='ann')h+=annCard(n.a);
-  else{var r=n.r,k=kidOf(u);h+='<div class="card"><div class="act-hd"><div class="actic" style="background:var(--ok-bg);color:var(--ok-fg)">'+ic('flag',24)+'</div><div class="grow"><h3 class="t4">ההסעה הסתיימה</h3><div class="cap mut">'+esc(act(r.act).full)+' · '+DIR[r.dir].n+(r.doneAt?' · '+hhmm(new Date(r.doneAt)):'')+'</div></div></div>'+arrChip(r,k.id)+'</div>'}
+  else{var r=n.r,k=n.k;h+='<div class="card"><div class="act-hd"><div class="actic" style="background:var(--ok-bg);color:var(--ok-fg)">'+ic('flag',24)+'</div><div class="grow"><h3 class="t4">ההסעה הסתיימה</h3><div class="cap mut">'+esc(act(r.act).full)+' · '+DIR[r.dir].n+(r.doneAt?' · '+hhmm(new Date(r.doneAt)):'')+'</div></div></div>'+arrChip(r,k.id)+'</div>'}
  });
- return Screen({role:'parent',kicker:'הודעות מהחוג ומההסעות',title:'התראות',back:true,nav:'notifs',actions:profBtn(),body:h});
+ return Screen({role:'parent',kicker:'הודעות מהחוג ומההסעות',title:'התראות',back:true,nav:'notifs',chips:kidChips(u),actions:profBtn(),body:h});
 }
 /* ================= parent: join request ================= */
-function startJoin(actId,date){
- var kid=kidOf(me());
+function startJoin(actId,date,kidId){
+ var u=me(),kid=(kidId&&D.kids[kidId]&&u&&D.kids[kidId].parent===u.id)?D.kids[kidId]:kidOf(u);
  if(!kid){toast('אין ילד משויך לחשבון.');return}
  S.view={name:'join',j:{act:actId,date:date,kid:kid.id,out:null,back:null}};S.errs={};render();
 }
@@ -598,14 +634,14 @@ function sendJoin(){
  D.seq++;
  D.reqs.push({id:'q'+D.seq,parent:u.id,child:j.kid,act:j.act,out:j.out,back:j.back,so:po?'approved':'pending',sb:pb?'approved':'pending',end:null});
  var sd=ride(j.out).date;
- S.view=null;S.tab='home';S.homeTab=sd<=weekEnd()?'week':'future';S.cards[j.act+'|'+sd]=true;S.flash=j.act+'|'+sd;render();toast('הבקשה נשלחה. רידי לא שומר בלי אישור המסיעים.');
+ S.view=null;S.tab='home';S.homeTab=sd<=weekEnd()?'week':'future';S.cards[j.kid+'|'+j.act+'|'+sd]=true;S.flash=j.kid+'|'+j.act+'|'+sd;render();toast('הבקשה נשלחה. רידי לא שומר בלי אישור המסיעים.');
 }
 /* ================= driver: open a ride (FAB) ================= */
 function drivers(){return Object.keys(D.parents).map(function(k){return D.parents[k]}).filter(function(p){return p.drive})}
 function ownerOf(o){return isAdmin()?(D.parents[o.driver]||drivers()[0]):me()}
 function initOpen(){var dr=isAdmin()?drivers()[0]:null,k=kidOf(dr||me());return {driver:dr?dr.id:'',act:k&&k.acts[0]||Object.keys(D.acts)[0],dir:'to',date:'',time:'',area:k?k.area:AREAS[0],seats:4,text:'',found:[],said:''}}
 function openErrs(o){
- var k=kidOf(ownerOf(o)),kin=k&&k.acts.indexOf(o.act)>=0?k:null,e=[];
+ var kin=kidIn(ownerOf(o),o.act,o.kid||S.kidSel),e=[];
  if(!o.act)e.push('חסר: חוג');if(!o.dir)e.push('חסר: כיוון');if(!o.date)e.push('חסר: תאריך');if(!o.time)e.push('חסר: שעה');if(!o.area)e.push('חסר: אזור');
  if(kin&&o.seats<2)e.push('נדרשים לפחות שני מקומות ברכב כשהילד שלך נוסע.');
  if(o.date&&o.time&&new Date(o.date+'T'+o.time)<=now())e.push('מועד ההסעה כבר עבר.');
@@ -616,7 +652,7 @@ function foundVal(o,f){
  return f==='act'?act(o.act).full:f==='dir'?DirChip(o.dir,true):f==='date'?wd(o.date):f==='time'?o.time:f==='area'?o.area:o.seats;
 }
 function viewNewRide(){
- var o=S.open,u=ownerOf(o),adm=isAdmin(),k=kidOf(u),kin=k&&k.acts.indexOf(o.act)>=0?k:null,e=openErrs(o),h='';
+ var o=S.open,u=ownerOf(o),adm=isAdmin(),kin=kidIn(u,o.act,o.kid||S.kidSel),e=openErrs(o),h='';
  if(!u.drive){
   h=Note('פתיחת הסעה זמינה להורים שמנהל החוג אישר להסיע. המנהל מאמת רישיון וביטוח לפני האישור.','no','shield')+Btn('חזרה',{v:'secondary',a:'back'});
   return Screen({role:'driver',kicker:'עוד לא מורשים להסיע',title:'פתיחת הסעה',back:true,nav:'rides',actions:profBtn(),body:h});
@@ -637,7 +673,7 @@ function viewNewRide(){
  return Screen({role:adm?'admin':'driver',kicker:adm?'מנהל החוג':'הורה מסיע',title:'פתיחת הסעה',bubble:esc(o.said||'כתבו בחופשיות או מלאו את הפרטים למטה.'),mascot:72,look:'right',back:true,nav:adm?'':'rides',actions:adm?'':profBtn(),body:h});
 }
 function createRide(f){
- var u=ownerOf(f),kid=kidOf(u),kin=kid&&kid.acts.indexOf(f.act)>=0?kid:null;
+ var u=ownerOf(f),kin=kidIn(u,f.act,f.kid||S.kidSel);
  D.seq++;
  var r={id:'r'+D.seq,dir:f.dir,act:f.act,date:f.date,time:f.time,driver:u.id,area:f.area,total:f.seats,free:f.seats-(kin?1:0),dchild:kin?kin.id:null,status:(f.seats-(kin?1:0))>0?'open':'full',arr:{}};
  D.rides.push(r);return r;
@@ -662,8 +698,8 @@ function reqBlock(p){
 function viewRides(){
  var u=me(),h='',role=u.drive?'driver':'parent';
  /* two tabs: "הסעות שלי" (rides I drive, one list) and "להצטרף להסעה" (class cards that still need a join request) */
- var k=kidOf(u),t=S.rideTab||(u.drive?'mine':'join'),slots=k?homeSlots(u,k):[],jn=slots.filter(function(s){return s.state==='join'}).length;
- var mine=D.rides.filter(function(r){return r.driver===u.id}),pend=u.drive?pendingFor(u.id):[];
+ var k=kidOf(u),t=S.rideTab||(u.drive?'mine':'join'),slots=kidSlots(u),jn=slots.filter(function(s){return s.state==='join'}).length;
+ var mine=D.rides.filter(function(r){return r.driver===u.id&&rideOfSel(r,u)}),pend=u.drive?pendingFor(u.id).filter(function(p){return rideOfSel(p.r,u)}):[];
  var up=mine.filter(function(r){return r.status!=='cancelled'&&r.status!=='completed'}).sort(function(a,b){return rdt(a)-rdt(b)});
  var pl=function(n){return n+(n===1?' בקשה ממתינה':' בקשות ממתינות')};
  h+=Tabs([['mine','הסעות שלי',pend.length||'',pend.length?'הסעות שלי, '+pl(pend.length):''],['join','להצטרף להסעה',jn||'',jn?'להצטרף להסעה, '+jn+(jn===1?' הסעה להצטרפות':' הסעות להצטרפות'):'']],t,'rideTab');
@@ -679,8 +715,8 @@ function viewRides(){
   fu.forEach(function(r){var w=weekTitle(r.date,wEnd);if(w.wk!==last){last=w.wk;h+='<div class="sec-t wk"><h2 class="t4">'+w.t+'</h2>'+(w.r?'<span class="cap mut">'+w.r+'</span>':'')+'</div>'}h+=rideCard(r,pend)});
   if(!wk.length&&!fu.length)h+=Empty('car','אין הסעות שאתם מסיעים','אפשר לפתוח הסעה חדשה בכפתור הפלוס.');
  }
- var bub=t==='join'?(k?(jn?'מצאתי הסעות שמתאימות ל'+esc(first(k.name))+'.':'אין עדיין הסעות להצטרפות.'):'אין ילד משויך לחשבון.'):!u.drive?'כאן יופיעו הסעות שאתם מסיעים.':pend.length?'יש '+pend.length+(pend.length===1?' בקשה שממתינה':' בקשות שממתינות')+' לאישור שלך.':up.length?'יש לך '+up.length+(up.length===1?' הסעה קרובה.':' הסעות קרובות.'):'אין הסעות קרובות.';
- return Screen({role:role,kicker:u.drive?'הורה מסיע':'הורה',title:'ניהול הסעות',bubble:bub,nav:'rides',actions:profBtn(),body:h});
+ var bub=t==='join'?(k?(jn?'מצאתי הסעות שמתאימות '+whoL(u)+'.':'אין עדיין הסעות להצטרפות.'):'אין ילד משויך לחשבון.'):!u.drive?'כאן יופיעו הסעות שאתם מסיעים.':pend.length?'יש '+pend.length+(pend.length===1?' בקשה שממתינה':' בקשות שממתינות')+' לאישור שלך.':up.length?'יש לך '+up.length+(up.length===1?' הסעה קרובה.':' הסעות קרובות.'):'אין הסעות קרובות.';
+ return Screen({role:role,kicker:u.drive?'הורה מסיע':'הורה',title:'ניהול הסעות',chips:kidChips(u),bubble:bub,nav:'rides',actions:profBtn(),body:h});
 }
 function viewDetail(){
  var r=ride(S.view.id),u=me(),kids=approvedKids(r),a=act(r.act),w=windowState(r),pend=pendingFor(u.id).filter(function(p){return p.r.id===r.id}).length,h='';
@@ -701,15 +737,16 @@ function viewDetail(){
 }
 /* ================= parent: profile ================= */
 function viewProfile(){
- var u=me(),k=kidOf(u),h='';
+ var u=me(),multi=myKids(u).length>1,h='';
  h+='<div class="card"><div class="act-hd">'+Avatar(u.name,'aqua',56,u.name)+'<div class="grow"><h3 class="t3">'+esc(u.name)+'</h3><div class="bsm mut">'+esc(u.phone)+' · '+esc(u.area)+'</div></div></div><div class="row wrap g2">'+
   (u.drive?StatusChip('verified','מורשה להסיע'):StatusChip('missing','לא מורשה להסיע'))+(u.lic?StatusChip('verified','רישיון מאומת'):StatusChip('missing','רישיון לא מאומת'))+(u.ins?StatusChip('verified','ביטוח מאומת'):StatusChip('missing','ביטוח לא מאומת'))+'</div>'+
   (u.drive?'':'<p class="cap mut">רק הורה שמנהל החוג אישר יכול לפתוח הסעה.</p>')+'</div>';
- if(k){
-  h+='<div class="card"><h3 class="t4">הילד שלי</h3><div class="row">'+Avatar(k.name,'blush',48,k.name)+'<div class="grow"><div class="bs">'+esc(k.name)+'</div><div class="cap mut">'+areaIn(k.area)+'</div></div></div></div>';
+ if(multi)h+='<h2 class="t4">הילדים שלי</h2>';
+ myKids(u).forEach(function(k){
+  h+='<div class="card">'+(multi?'':'<h3 class="t4">הילד שלי</h3>')+'<div class="row">'+Avatar(k.name,'blush',48,k.name)+'<div class="grow"><div class="bs">'+esc(k.name)+'</div><div class="cap mut">'+areaIn(k.area)+'</div></div></div></div>';
   h+='<h2 class="t4">החוגים של '+esc(first(k.name))+'</h2>';
   k.acts.forEach(function(id){var a=act(id);h+='<div class="card"><div class="act-hd"><div class="actic">'+ic(a.icon,26)+'</div><div class="grow"><h3 class="t4">'+esc(a.full)+'</h3><div class="cap mut">'+a.days.map(function(d){return 'יום '+d}).join(', ')+' · '+a.start+'–'+a.end+'</div><div class="cap mut">'+esc(a.place)+'</div></div></div></div>'});
- }
+ });
  if(u.drive){
   /* history: rides from before this week (this week's finished rides stay in "השבוע") */
   var wS=dstr(dayAdd(now(),-now().getDay())),old=D.rides.filter(function(r){return r.driver===u.id&&r.date<wS}).sort(function(a,b){return rdt(b)-rdt(a)});
@@ -819,7 +856,7 @@ function viewParentForm(){
  var id=S.view.id,ks=id?Object.keys(D.kids).filter(function(k){return D.kids[k].parent===id}):[],h='';
  h+=fld('שם מלא','user','name',{req:1})+fld('מספר טלפון','phone','phone',{req:1,type:'tel'})+fld('אימייל','mail','email',{type:'email'})+fld('כתובת','home','addr',{req:1})+fld('שכונה','pin','area',{req:1,sel:AREAS});
  if(id)h+='<div class="card"><h3 class="t4">ילדים משויכים</h3><div class="row wrap g2">'+(ks.length?ks.map(function(k){return chip('blush','',D.kids[k].name)}).join(''):'<span class="bsm mut">אין ילדים משויכים</span>')+'</div><p class="cap mut">שיוך ילד נעשה במסך הילד.</p></div>';
- h+='<div class="card"><h3 class="t4">אימות והרשאות</h3>'+fld('מורשה להסיע','car','drive',{sel:[['1','כן'],['0','לא']]})+fld('רישיון','shield','lic',{sel:[['1','מאומת'],['0','לא מאומת']]})+fld('ביטוח','shield','ins',{sel:[['1','מאומת'],['0','לא מאומת']]})+fld('בדיקת רקע','shield','bg',{sel:[['1','מאומת'],['0','לא מאומת']]})+'</div>';
+ h+='<div class="card"><h3 class="t4">אימות והרשאות</h3>'+fld('מורשה להסיע','car','drive',{sel:[['1','כן'],['0','לא']]})+(ks.length?'':'<p class="cap mut">אפשר לאשר הסעה רק להורה שמשויך אליו ילד.</p>')+fld('רישיון','shield','lic',{sel:[['1','מאומת'],['0','לא מאומת']]})+fld('ביטוח','shield','ins',{sel:[['1','מאומת'],['0','לא מאומת']]})+fld('בדיקת רקע','shield','bg',{sel:[['1','מאומת'],['0','לא מאומת']]})+'</div>';
  return Screen({role:'admin',kicker:'ניהול הורים',title:id?'עריכת הורה':'הוספת הורה',back:true,body:h+formFoot(id)});
 }
 function viewKidForm(){
@@ -870,6 +907,7 @@ function saveForm(){
   if(!/^0\d{1,2}-?\d{7}$/.test(f.phone.trim()))e.phone='חסר: מספר טלפון תקין';
   if(f.email&&!/^\S+@\S+\.\S+$/.test(f.email))e.email='כתובת אימייל לא תקינה';
   if(!f.addr.trim())e.addr='חסר: כתובת';
+  if(f.drive==='1'&&!(v.id&&kidsOf(v.id).length))e.drive='הורה מורשה להסיע חייב להיות משויך לילד. שייכו ילד במסך הילד ואז אשרו הסעה.';
   if(Object.keys(e).length){S.errs=e;render();return}
   var p=v.id?D.parents[v.id]:null;
   if(!p){D.seq++;p=D.parents['p'+D.seq]={id:'p'+D.seq,child:null,ver:null}}
@@ -881,6 +919,8 @@ function saveForm(){
   if(!f.parent)e.parent='חסר: הורה משויך';
   if(!f.acts.length)e.acts='חסר: לפחות חוג אחד';
   if(!f.addr.trim())e.addr='חסר: כתובת';
+  var op=v.id&&D.kids[v.id]?D.kids[v.id].parent:null;
+  if(op&&op!==f.parent&&D.parents[op]&&D.parents[op].drive&&kidsOf(op).length<2)e.parent='זה הילד היחיד של '+D.parents[op].name+', שמורשה להסיע. אי אפשר לנתק אותו.';
   if(Object.keys(e).length){S.errs=e;render();return}
   var k=v.id?D.kids[v.id]:null,oldP=k?k.parent:null;
   if(!k){D.seq++;k=D.kids['k'+D.seq]={id:'k'+D.seq}}
@@ -906,7 +946,7 @@ function saveForm(){
 function delForm(){
  var v=S.view;
  if(v.name==='parentForm'){delete D.parents[v.id];Object.keys(D.kids).forEach(function(k){if(D.kids[k].parent===v.id)D.kids[k].parent=null})}
- if(v.name==='kidForm'){var p=D.kids[v.id].parent;delete D.kids[v.id];syncChild(p)}
+ if(v.name==='kidForm'){var p=D.kids[v.id].parent;if(p&&D.parents[p]&&D.parents[p].drive&&kidsOf(p).length<2){toast('אי אפשר למחוק: זה הילד היחיד של '+D.parents[p].name+', שמורשה להסיע.');return}delete D.kids[v.id];syncChild(p)}
  if(v.name==='actForm'){delete D.acts[v.id];Object.keys(D.kids).forEach(function(k){D.kids[k].acts=D.kids[k].acts.filter(function(a){return a!==v.id})})}
  S.view=null;S.form=null;toast('נמחק.');
 }
@@ -1055,8 +1095,8 @@ function refreshList(key){
 }
 /* ================= events ================= */
 var H={
- login:function(d){S.chat=newChat();S.role=d.k;S.tab='home';S.homeTab='week';S.cards={};S.futWeeks=8;S.rideTab=null;S.admTab='dash';S.view=null;S.form=null;S.open=null;S.modal=null;render()},
- logout:function(){S.chat=newChat();S.role=null;S.view=null;S.form=null;S.modal=null;render()},
+ login:function(d){S.chat=newChat();S.role=d.k;S.kidSel='all';S.tab='home';S.homeTab='week';S.cards={};S.futWeeks=8;S.rideTab=null;S.admTab='dash';S.view=null;S.form=null;S.open=null;S.modal=null;render()},
+ logout:function(){S.chat=newChat();S.role=null;S.kidSel='all';S.view=null;S.form=null;S.modal=null;render()},
  demo:function(){S.modal={t:'demo'};render()},
  chat:function(){S.modal={t:'chat'};HINT=false;try{localStorage.setItem('saferide-v1020-test-hint','1')}catch(e){}render()},
  chatPrompt:function(d){chatAsk(d.t);render()},
@@ -1070,6 +1110,7 @@ var H={
  tab:function(d){S.tab=d.v;S.view=null;S.form=null;render()},
  goHome:function(){S.tab='home';S.view=null;S.form=null;S.errs={};S.modal=null;render()},
  back:function(){var wasAnn=S.view&&S.view.name==='ann';S.view=null;S.form=null;S.errs={};S.modal=null;render()},
+ kidSel:function(d){S.kidSel=d.v||'all';render()},
  homeTab:function(d){S.tab='home';S.homeTab=d.v==='future'?'future':'week';S.view=null;render()},
  moreWeeks:function(){S.futWeeks+=4;render()},
  toggleCard:function(d,el){
@@ -1082,14 +1123,14 @@ var H={
  rideTab:function(d){S.tab='rides';S.rideTab=d.v==='join'?'join':'mine';S.view=null;render()},
  reqsTab:function(d){var r=ride(d.id);S.tab='rides';S.rideTab='mine';S.flashRide=d.id;S.view=null;render()},
  notifs:function(){go({name:'notifs'})},
- openJoin:function(d){startJoin(d.act,d.date)},
- newReq:function(d){startJoin(d.act,d.date)},
+ openJoin:function(d){startJoin(d.act,d.date,d.kid)},
+ newReq:function(d){startJoin(d.act,d.date,d.kid)},
  pick:function(d){S.view.j[d.k]=d.id;render()},
  sendJoin:function(){sendJoin()},
  plus:function(){S.modal={t:'plus'};render()},
  writeMsg:function(){S.modal=null;S.notifTab='talk';S.focusTalk=true;if(isAdmin()){S.view={name:'admTalk'};S.errs={};render()}else go({name:'notifs'})},
  newRide:function(){if(S.view&&S.view.name==='new'){S.modal=null;render();return}S.open=initOpen();go({name:'new'})},
- openRideFor:function(d){S.open=initOpen();if(D.acts[d.act])S.open.act=d.act;S.open.date=d.date;go({name:'new'})},
+ openRideFor:function(d){S.open=initOpen();if(D.acts[d.act])S.open.act=d.act;if(d.kid)S.open.kid=d.kid;S.open.date=d.date;go({name:'new'})},
  oDir:function(d){S.open.dir=d.v;render()},
  seat:function(d){S.open.seats=Math.max(1,Math.min(8,S.open.seats+(+d.d)));render()},
  decode:function(){
@@ -1107,7 +1148,7 @@ var H={
  askCancel:function(d){S.modal={t:'cancel',id:d.id};render()},
  doCancel:function(d){cancelRide(ride(d.id));S.modal=null;S.view=null;S.tab='rides';S.rideTab='mine';toast('ההסעה בוטלה והמקומות שוחררו.');render()},
  closeModal:function(d,el,ev){if(el.dataset.bg&&ev.target!==el)return;S.modal=null;render()},
- guardArrive:function(d){var r=ride(d.id),k=kidOf(me());if(!k||approvedKids(r).indexOf(k.id)<0)return;if(windowState(r)!=='open'){toast('אפשר לאשר משעת ההסעה ועד סוף היום.');return}r.arr[k.id]=r.arr[k.id]||{};if(!r.arr[k.id].guardian_at)r.arr[k.id].guardian_at=now().toISOString();toast('אישור ההגעה נשמר.');render()},
+ guardArrive:function(d){var r=ride(d.id),k=D.kids[d.kid]||kidOf(me());if(!k||approvedKids(r).indexOf(k.id)<0)return;if(windowState(r)!=='open'){toast('אפשר לאשר משעת ההסעה ועד סוף היום.');return}r.arr[k.id]=r.arr[k.id]||{};if(!r.arr[k.id].guardian_at)r.arr[k.id].guardian_at=now().toISOString();toast('אישור ההגעה נשמר.');render()},
  kidArrive:function(d){var r=ride(d.id);if(approvedKids(r).indexOf('noam')<0)return;if(windowState(r)!=='open'){toast('אפשר לאשר משעת ההסעה ועד סוף היום.');return}r.arr.noam=r.arr.noam||{};if(!r.arr.noam.child_at)r.arr.noam.child_at=now().toISOString();toast('אישור ההגעה נשמר.');render()},
  admTab:function(d){S.admTab=d.v;S.view=null;render()},
  annOpen:function(){S.form=annInit();go({name:'ann'})},
