@@ -428,8 +428,9 @@ function togLabel(name,date,open){return name+', '+date+', '+(open?'פתוח. ל
 function HomeCard(s,k,defOpen){
  var a=act(s.act),id='c-'+s.act+'-'+s.date,dt=wd(s.date);
  if(s.state==='empty'){
-  return '<article class="card act compact" data-card="'+esc(s.key)+'"><div class="act-hd"><div class="actic">'+ic(a.icon||'ball',26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+dt+'</div></div>'+Btn('להצטרף להסעה',{v:'secondary',sm:true,inline:true,a:'openJoin',d:{act:s.act,date:s.date}})+'</div>'+
-   '<p class="bsm mut">אין עדיין הסעות. כשתיפתח הסעה היא תופיע כאן.</p></article>';
+  return '<article class="card act" data-card="'+esc(s.key)+'"><div class="act-hd"><div class="actic">'+ic(a.icon||'ball',26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+dt+'</div></div></div>'+
+   '<p class="bsm mut">אין עדיין הסעות. כשתיפתח הסעה היא תופיע כאן.</p>'+
+   '<div class="btns">'+Btn('להצטרף להסעה',{v:'secondary',a:'openJoin',d:{act:s.act,date:s.date}})+Btn('פתיחת הסעה',{icon:'car',a:'openRideFor',d:{act:s.act,date:s.date}})+'</div></article>';
  }
  var rows,why='',extra='',btn='',chipH='',sum='',st=s.state,q=s.q,kn=esc(first(k.name));
  if(q){
@@ -1024,6 +1025,7 @@ var H={
  pick:function(d){S.view.j[d.k]=d.id;render()},
  sendJoin:function(){sendJoin()},
  newRide:function(){if(S.view&&S.view.name==='new')return;S.open=initOpen();go({name:'new'})},
+ openRideFor:function(d){S.open=initOpen();if(D.acts[d.act])S.open.act=d.act;S.open.date=d.date;go({name:'new'})},
  oDir:function(d){S.open.dir=d.v;render()},
  seat:function(d){S.open.seats=Math.max(1,Math.min(8,S.open.seats+(+d.d)));render()},
  decode:function(){
