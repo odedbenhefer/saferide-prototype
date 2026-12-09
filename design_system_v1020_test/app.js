@@ -196,7 +196,7 @@ function Screen(o){
  if(!o.bubble)o.bubble='צריכים עזרה? אפשר לשאול אותי.';
  o.bubble=o.bubble+(HINT?'<span class="hintline">לחצו עליי ונדבר</span>':'');
  var h='<div class="screen" data-role="'+o.role+'"><header class="hd '+o.role+' m'+size+'">'+
-  '<div class="hd-top">'+(o.back?'<button type="button" class="circ" data-a="back" aria-label="חזרה">'+ic('fwd',24)+'</button>':'<span class="sp"></span>')+
+  '<div class="hd-top">'+(o.back?'<button type="button" class="circ" data-a="'+(o.back===true?'back':o.back)+'" aria-label="חזרה">'+ic('fwd',24)+'</button>':'<span class="sp"></span>')+
   '<button type="button" class="demo" data-a="demo">'+ic('sliders',16)+'מצב הדגמה</button>'+
   '<span class="acts">'+(o.actions||'<span class="sp"></span>')+'</span></div>'+
   (o.kicker?'<div class="kick">'+o.kicker+'</div>':'')+'<h1 class="t1">'+o.title+'</h1>'+
@@ -208,11 +208,11 @@ function Screen(o){
 }
 function BottomNav(cur){
  var items=[['home','בית','home'],['rides','ניהול הסעות','car']];
- return '<nav class="nav" aria-label="ניווט ראשי"><div class="in">'+items.map(function(t){return '<button type="button" class="nav-i" '+(cur===t[0]?'aria-current="page"':'')+da('tab',{v:t[0]})+'>'+ic(t[2])+t[1]+'</button>'}).join('')+notifNav()+'</div>'+
+ return '<nav class="nav" aria-label="ניווט ראשי"><div class="in">'+items.map(function(t){return '<button type="button" class="nav-i" '+(cur===t[0]?'aria-current="page"':'')+da('tab',{v:t[0]})+'>'+ic(t[2])+t[1]+'</button>'}).join('')+notifNav(cur)+'</div>'+
   '<button type="button" class="fab" data-a="newRide" aria-label="פתיחת הסעה חדשה">'+ic('plus')+'</button></nav>';
 }
 /* notifications: last item of the bottom nav (left edge in RTL). Profile: round button at the top-left of the header. */
-function notifNav(){var n=notifsFor(me()).length;return '<button type="button" class="nav-i" data-a="notifs" aria-label="התראות'+(n?', '+n+' חדשות':'')+'">'+ic('bell')+'התראות'+(n?'<span class="badge">'+n+'</span>':'')+'</button>'}
+function notifNav(cur){var n=notifsFor(me()).length;return '<button type="button" class="nav-i"'+(cur==='notifs'?' aria-current="page"':'')+' data-a="notifs" aria-label="התראות'+(n?', '+n+' חדשות':'')+'">'+ic('bell')+'התראות'+(n?'<span class="badge">'+n+'</span>':'')+'</button>'}
 function profBtn(){return '<button type="button" class="circ"'+da('tab',{v:'profile'})+' aria-label="פרופיל">'+ic('user',22)+'</button>'}
 
 /* ================= domain logic ================= */
@@ -510,7 +510,7 @@ function viewNotifs(){
   if(n.t==='ann')h+=annCard(n.a);
   else{var r=n.r,k=kidOf(u);h+='<div class="card"><div class="act-hd"><div class="actic" style="background:var(--ok-bg);color:var(--ok-fg)">'+ic('flag',24)+'</div><div class="grow"><h3 class="t4">ההסעה הסתיימה</h3><div class="cap mut">'+esc(act(r.act).full)+' · '+DIR[r.dir].n+(r.doneAt?' · '+hhmm(new Date(r.doneAt)):'')+'</div></div></div>'+arrChip(r,k.id)+'</div>'}
  });
- return Screen({role:'parent',kicker:'הודעות מהחוג ומההסעות',title:'התראות',back:true,nav:'none',actions:profBtn(),body:h});
+ return Screen({role:'parent',kicker:'הודעות מהחוג ומההסעות',title:'התראות',back:true,nav:'notifs',actions:profBtn(),body:h});
 }
 /* ================= parent: join request ================= */
 function startJoin(actId,date){
@@ -662,7 +662,7 @@ function viewProfile(){
   h+='<h2 class="t4">היסטוריית הסעות</h2>'+(old.length?old.map(function(r){return rideCard(r,[])}).join(''):Empty('clock','אין עדיין היסטוריית הסעות','הסעות משבועות קודמים יופיעו כאן.'));
  }
  h+=Btn('החלפת משתמש',{v:'secondary',a:'logout'});
- return Screen({role:'parent',kicker:'הפרופיל שלי',title:esc(first(u.name)),nav:'profile',body:h});
+ return Screen({role:'parent',kicker:'הפרופיל שלי',title:esc(first(u.name)),back:'goHome',nav:'profile',body:h});
 }
 /* ================= child ================= */
 function viewChild(){
@@ -1009,6 +1009,7 @@ var H={
  motion:function(d){S.motion=d.v;render()},
  resetDemo:function(){S.chat=newChat();D=seed();S.clock='a';S.view=null;S.form=null;S.open=null;S.modal=null;S.tab='home';S.homeTab='week';S.cards={};S.futWeeks=8;S.rideTab=null;S.admTab='dash';render();toast('נתוני הדמה אופסו.')},
  tab:function(d){S.tab=d.v;S.view=null;S.form=null;render()},
+ goHome:function(){S.tab='home';S.view=null;S.form=null;S.errs={};S.modal=null;render()},
  back:function(){var wasAnn=S.view&&S.view.name==='ann';S.view=null;S.form=null;S.errs={};S.modal=null;render()},
  homeTab:function(d){S.tab='home';S.homeTab=d.v==='future'?'future':'week';S.view=null;render()},
  moreWeeks:function(){S.futWeeks+=4;render()},
