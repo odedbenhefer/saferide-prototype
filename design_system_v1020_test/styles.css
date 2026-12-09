@@ -315,3 +315,5 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .arow{display:flex;align-items:center;gap:var(--space-3);width:100%;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;font:inherit;color:inherit;text-align:right;cursor:pointer}
 .arow:first-child{border-top:0}
 .arow .grow{display:flex;flex-direction:column;gap:2px}
+
+.sec-t.sec-gap{margin-top:var(--space-5)}

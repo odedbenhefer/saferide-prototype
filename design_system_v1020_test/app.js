@@ -79,21 +79,21 @@ function seed(){
    art:{id:'art',name:'אומנות',full:'חוג אומנות',place:'בית האמנות, רמת אביב',days:['חמישי'],start:'16:00',end:'17:15',icon:'palette'}
   },
   parents:{
-   michal:{id:'michal',name:'מיכל לוי',phone:'050-0000001',email:'',addr:'רחוב הדוגמה 1',area:'רמת אביב',drive:false,lic:0,ins:0,bg:0,ver:null,child:'noam'},
-   sharon:{id:'sharon',name:'שרון ברק',phone:'050-0000002',email:'',addr:'רחוב הדוגמה 2',area:'רמת אביב',drive:true,lic:1,ins:1,bg:0,ver:'1.11.2026',child:'gal'},
-   dana:{id:'dana',name:'דנה כהן',phone:'050-0000003',email:'',addr:'רחוב הדוגמה 3',area:'רמת אביב',drive:true,lic:1,ins:1,bg:0,ver:'1.11.2026',child:'ron'},
-   yael:{id:'yael',name:'יעל מור',phone:'050-0000004',email:'',addr:'רחוב הדוגמה 4',area:'רמת גן',drive:true,lic:1,ins:1,bg:0,ver:'2.11.2026',child:'tamar'},
-   or:{id:'or',name:'אור דגן',phone:'050-0000005',email:'',addr:'רחוב הדוגמה 5',area:'רמת אביב',drive:false,lic:0,ins:0,bg:0,ver:null,child:'yuval'},
-   avi:{id:'avi',name:'אבי מזרחי',phone:'050-0000006',email:'',addr:'רחוב הדוגמה 6',area:'פלורנטין',drive:false,lic:1,ins:0,bg:0,ver:null,child:null},
-   merav:{id:'merav',name:'מירב כהן',phone:'050-0000007',email:'',addr:'רחוב הדוגמה 7',area:'נווה צדק',drive:false,lic:0,ins:0,bg:0,ver:null,child:null}
+   michal:{id:'michal',name:'מיכל לוי',phone:'050-0000001',email:'michal@example.com',addr:'רחוב הדוגמה 1',city:'תל אביב-יפו',area:'רמת אביב',drive:false,lic:0,ins:0,bg:0,ver:null,child:'noam'},
+   sharon:{id:'sharon',name:'שרון ברק',phone:'050-0000002',email:'sharon@example.com',addr:'רחוב הדוגמה 2',city:'תל אביב-יפו',area:'רמת אביב',drive:true,lic:1,ins:1,bg:0,ver:'1.11.2026',child:'gal'},
+   dana:{id:'dana',name:'דנה כהן',phone:'050-0000003',email:'dana@example.com',addr:'רחוב הדוגמה 3',city:'תל אביב-יפו',area:'רמת אביב',drive:true,lic:1,ins:1,bg:0,ver:'1.11.2026',child:'ron'},
+   yael:{id:'yael',name:'יעל מור',phone:'050-0000004',email:'yael@example.com',addr:'רחוב הדוגמה 4',city:'רמת גן',area:'רמת גן',drive:true,lic:1,ins:1,bg:0,ver:'2.11.2026',child:'tamar'},
+   or:{id:'or',name:'אור דגן',phone:'050-0000005',email:'or@example.com',addr:'רחוב הדוגמה 5',city:'תל אביב-יפו',area:'רמת אביב',drive:false,lic:0,ins:0,bg:0,ver:null,child:'yuval'},
+   avi:{id:'avi',name:'אבי מזרחי',phone:'050-0000006',email:'avi@example.com',addr:'רחוב הדוגמה 6',city:'תל אביב-יפו',area:'פלורנטין',drive:false,lic:1,ins:0,bg:0,ver:null,child:null},
+   merav:{id:'merav',name:'מירב כהן',phone:'050-0000007',email:'merav@example.com',addr:'רחוב הדוגמה 7',city:'תל אביב-יפו',area:'נווה צדק',drive:false,lic:0,ins:0,bg:0,ver:null,child:null}
   },
   kids:{
-   noam:{id:'noam',name:'נועם לוי',acts:['bb','judo','art'],area:'רמת אביב',parent:'michal',addr:'רחוב הדוגמה 1',notes:'',active:true},
-   gal:{id:'gal',name:'גל ברק',acts:['bb'],area:'רמת אביב',parent:'sharon',addr:'רחוב הדוגמה 2',notes:'',active:true},
-   yuval:{id:'yuval',name:'יובל דגן',acts:['bb'],area:'רמת אביב',parent:'or',addr:'רחוב הדוגמה 5',notes:'',active:true},
-   maya:{id:'maya',name:'מאיה לוי',acts:['bb','art'],area:'רמת אביב',parent:'michal',addr:'רחוב הדוגמה 1',notes:'',active:true},
-   ron:{id:'ron',name:'רון כהן',acts:['art'],area:'רמת אביב',parent:'dana',addr:'רחוב הדוגמה 3',notes:'',active:true},
-   tamar:{id:'tamar',name:'תמר מור',acts:['art'],area:'רמת גן',parent:'yael',addr:'רחוב הדוגמה 4',notes:'',active:true}
+   noam:{id:'noam',name:'נועם לוי',acts:['bb','judo','art'],city:'תל אביב-יפו',area:'רמת אביב',parent:'michal',addr:'רחוב הדוגמה 1',notes:'',active:true,age:9,gender:'m'},
+   gal:{id:'gal',name:'גל ברק',acts:['bb'],city:'תל אביב-יפו',area:'רמת אביב',parent:'sharon',addr:'רחוב הדוגמה 2',notes:'',active:true,age:8,gender:'m'},
+   yuval:{id:'yuval',name:'יובל דגן',acts:['bb'],city:'תל אביב-יפו',area:'רמת אביב',parent:'or',addr:'רחוב הדוגמה 5',notes:'',active:true,age:9,gender:'m'},
+   maya:{id:'maya',name:'מאיה לוי',acts:['bb','art'],city:'תל אביב-יפו',area:'רמת אביב',parent:'michal',addr:'רחוב הדוגמה 1',notes:'',active:true,age:7,gender:'f'},
+   ron:{id:'ron',name:'רון כהן',acts:['art'],city:'תל אביב-יפו',area:'רמת אביב',parent:'dana',addr:'רחוב הדוגמה 3',notes:'',active:true,age:10,gender:'m'},
+   tamar:{id:'tamar',name:'תמר מור',acts:['art'],city:'רמת גן',area:'רמת גן',parent:'yael',addr:'רחוב הדוגמה 4',notes:'',active:true,age:8,gender:'f'}
   },
   rides:[
    {id:'r1',dir:'to',act:'bb',date:'2026-11-09',time:'17:00',driver:'sharon',area:'רמת אביב',total:3,free:1,dchild:'gal',status:'open',arr:{}},
@@ -825,7 +825,7 @@ function kidsList(){
  var h='<div class="cap mut">נמצאו '+l.length+' ילדים</div><div class="cols">';
  l.forEach(function(k){
   var p=D.parents[k.parent];
-  h+='<button type="button" class="card"'+da('admOpen',{v:'kidForm',id:k.id})+'><div class="lrow">'+Avatar(k.name,'blush',48,k.name)+'<div class="grow"><div class="bs">'+esc(k.name)+'</div><div class="cap mut">הורה: '+esc(p?p.name:'לא משויך')+' · '+k.acts.map(function(x){return esc(act(x).name)}).join(', ')+'</div></div>'+(k.active?StatusChip('approved','פעיל'):StatusChip('missing','לא פעיל'))+'</div></button>';
+  h+='<button type="button" class="card"'+da('admOpen',{v:'kidForm',id:k.id})+'><div class="lrow">'+Avatar(k.name,'blush',48,k.name)+'<div class="grow"><div class="bs">'+esc(k.name)+'</div><div class="cap mut">'+(k.age?(k.gender==='f'?'בת ':'בן ')+k.age+' · ':'')+'הורה: '+esc(p?p.name:'לא משויך')+' · '+k.acts.map(function(x){return esc(act(x).name)}).join(', ')+'</div></div>'+(k.active?StatusChip('approved','פעיל'):StatusChip('missing','לא פעיל'))+'</div></button>';
  });
  return h+'</div>';
 }
@@ -881,8 +881,8 @@ function viewAdmin(){
  if(s.wait)h+='<button type="button" class="card attn"'+da('dataOpen',{v:'parents',f:'wait'})+'><div class="lrow"><div class="actic">'+ic('clock',26)+'</div><div class="grow"><div class="bs">דורש טיפול</div><div class="cap mut">'+s.wait+(s.wait===1?' הורה ממתין':' הורים ממתינים')+' לאימות</div></div>'+ic('chevron')+'</div></button>';
  var tile=function(icon,n,label,cat){return '<button type="button" class="card"'+da('dataOpen',{v:cat})+'><div class="lrow"><div class="actic">'+ic(icon,26)+'</div><div class="grow"><div class="bs">'+label+'</div></div><b class="t3">'+n+'</b>'+ic('chevron')+'</div></button>'};
  h+=tile('user',s.kids,'ילדים','kids')+tile('users',s.parents,'הורים','parents')+tile('ball',s.acts,'חוגים','acts')+'<button type="button" class="card"'+da('admTab',{v:'rides'})+'><div class="lrow"><div class="actic">'+ic('car',26)+'</div><div class="grow"><div class="bs">הסעות קרובות</div></div><b class="t3">'+s.up+'</b>'+ic('chevron')+'</div></button>';
- h+='<div class="sec-t"><h2 class="t4">התראות לכל החוגים</h2>'+Btn('לכל ההתראות',{v:'secondary',sm:true,inline:true,a:'msgsOpen'})+'</div>';
- h+=AnnStrip({id:'all',full:'כל החוגים',icon:'mega',sub:'התראות לכל ההורים'})+Object.keys(D.acts).map(function(k){var a=D.acts[k];return AnnStrip({id:a.id,full:a.full,icon:a.icon||'ball',sub:'התראות להורי החוג'})}).join('');
+ h+='<div class="sec-t sec-gap"><h2 class="t4">התראות לכל החוגים</h2>'+Btn('לכל ההתראות',{v:'secondary',sm:true,inline:true,a:'msgsOpen'})+'</div>';
+ h+=Object.keys(D.acts).map(function(k){var a=D.acts[k];return AnnStrip({id:a.id,full:a.full,icon:a.icon||'ball',sub:'התראות להורי החוג'})}).join('');
 
  
  return Screen({role:'admin',kicker:'מנהל החוג',title:'סקירה',nav:'dash',actions:admHdr(),body:h});
@@ -913,6 +913,10 @@ function viewAdmData(){
  return Screen({role:'admin',kicker:'הפרופיל שלי',title:'ניהול נתונים',back:true,body:searchBox('all','חיפוש בכל הנתונים')+'<div id="listbox" class="stack">'+hubList()+'</div>'});
 }
 
+function genderFld(name){
+ var v=S.form[name]||'',e=S.errs[name];
+ return '<div class="field"><span class="lbl2">'+ic('user')+'מין <span class="req">*</span></span><div class="seg" role="group" aria-label="מין">'+[['m','בן'],['f','בת']].map(function(x){var on=v===x[0];return '<button type="button" aria-pressed="'+on+'"'+da('setS',{f:name,v:x[0]})+'>'+(on?ic('check',16):'')+x[1]+'</button>'}).join('')+'</div>'+(e?'<div class="err" role="alert">'+ic('alert',14)+e+'</div>':'')+'</div>';
+}
 function fld(label,icon,name,o){
  o=o||{};var v=S.form[name]==null?'':S.form[name],e=S.errs[name],id='f_'+name,req=o.req?' <span class="req">*</span>':'',inp;
  if(o.sel)inp='<select id="'+id+'" class="in'+(e?' bad':'')+'" data-f="'+name+'">'+(o.ph?'<option value="">'+o.ph+'</option>':'')+o.sel.map(function(x){var val=Array.isArray(x)?x[0]:x,lb=Array.isArray(x)?x[1]:x;return '<option value="'+esc(val)+'" '+(String(v)===String(val)?'selected':'')+'>'+esc(lb)+'</option>'}).join('')+'</select>';
@@ -925,17 +929,19 @@ function formFoot(delId){
 }
 function viewParentForm(){
  var id=S.view.id,ks=id?Object.keys(D.kids).filter(function(k){return D.kids[k].parent===id}):[],h='';
- h+=fld('שם מלא','user','name',{req:1})+fld('מספר טלפון','phone','phone',{req:1,type:'tel'})+fld('אימייל','mail','email',{type:'email'})+fld('כתובת','home','addr',{req:1})+fld('שכונה','pin','area',{req:1,sel:AREAS});
+ h+=fld('שם פרטי','user','first',{req:1})+fld('שם משפחה','user','last',{req:1})+fld('מספר טלפון','phone','phone',{req:1,type:'tel'})+fld('אימייל','mail','email',{req:1,type:'email'})+fld('כתובת מלאה','home','addr',{req:1})+fld('שכונה','pin','area',{req:1,sel:AREAS})+fld('יישוב','pin','city',{req:1});
+ if(!id)h+='<div class="card"><h3 class="t4">הילד/ה</h3>'+fld('שם פרטי הילד/ה','user','kname',{req:1})+fld('גיל','cal','kage',{req:1,type:'number'})+genderFld('kgender')+'<p class="cap mut">הילד/ה נוצר/ת יחד עם ההורה, ושם המשפחה שלו/ה כשם המשפחה של ההורה. שיוך לחוגים נעשה במסך הילד.</p></div>';
  if(id)h+='<div class="card"><h3 class="t4">ילדים משויכים</h3><div class="row wrap g2">'+(ks.length?ks.map(function(k){return chip('blush','',D.kids[k].name)}).join(''):'<span class="bsm mut">אין ילדים משויכים</span>')+'</div><p class="cap mut">שיוך ילד נעשה במסך הילד.</p></div>';
- h+='<div class="card"><h3 class="t4">אימות והרשאות</h3>'+fld('מורשה להסיע','car','drive',{sel:[['1','כן'],['0','לא']]})+(ks.length?'':'<p class="cap mut">אפשר לאשר הסעה רק להורה שמשויך אליו ילד.</p>')+fld('רישיון','shield','lic',{sel:[['1','מאומת'],['0','לא מאומת']]})+fld('ביטוח','shield','ins',{sel:[['1','מאומת'],['0','לא מאומת']]})+fld('בדיקת רקע','shield','bg',{sel:[['1','מאומת'],['0','לא מאומת']]})+'</div>';
+ h+='<div class="card"><h3 class="t4">אימות והרשאות</h3>'+fld('מורשה להסיע','car','drive',{sel:[['1','כן'],['0','לא']]})+((id&&!ks.length)?'<p class="cap mut">אפשר לאשר הסעה רק להורה שמשויך אליו ילד.</p>':'')+fld('רישיון','shield','lic',{sel:[['1','מאומת'],['0','לא מאומת']]})+fld('ביטוח','shield','ins',{sel:[['1','מאומת'],['0','לא מאומת']]})+fld('בדיקת רקע','shield','bg',{sel:[['1','מאומת'],['0','לא מאומת']]})+'</div>';
  return Screen({role:'admin',kicker:'ניהול הורים',title:id?'עריכת הורה':'הוספת הורה',back:true,body:h+formFoot(id)});
 }
 function viewKidForm(){
  var id=S.view.id,f=S.form,h='';
- h+=fld('שם הילד/ה','user','name',{req:1})+fld('הורה משויך','user','parent',{req:1,ph:'בחרו הורה',sel:Object.keys(D.parents).map(function(k){return [k,D.parents[k].name]})});
- h+='<div class="field"><span class="lbl2">'+ic('ball')+'חוגים <span class="req">*</span></span><div class="seg">'+Object.keys(D.acts).map(function(a){var on=f.acts.indexOf(a)>=0;return '<button type="button" aria-pressed="'+on+'"'+da('toggle',{f:'acts',v:a})+'>'+(on?ic('check',16):'')+esc(act(a).name)+'</button>'}).join('')+'</div>'+(S.errs.acts?'<div class="err" role="alert">'+ic('alert',14)+S.errs.acts+'</div>':'')+'</div>';
- h+=fld('כתובת','home','addr',{req:1})+fld('שכונה','pin','area',{req:1,sel:AREAS})+fld('הערות להסעה','edit','notes',{area:1});
- h+=(a&&a.type==='admin')?Note('חשבון המנהל תמיד פעיל ואי אפשר למחוק אותו.','info','info'):'<div class="field"><span class="lbl2">סטטוס</span><div class="seg"><button type="button" aria-pressed="'+!!f.active+'"'+da('setF',{f:'active',v:'1'})+'>פעיל</button><button type="button" aria-pressed="'+!f.active+'"'+da('setF',{f:'active',v:'0'})+'>לא פעיל</button></div></div>';
+ h+='<div class="card"><h3 class="t4">הילד/ה</h3>'+fld('שם פרטי','user','first',{req:1})+fld('שם משפחה','user','last',{req:1})+fld('גיל','cal','age',{req:1,type:'number'})+genderFld('gender')+'</div>';
+ h+='<div class="card"><h3 class="t4">ההורה</h3>'+fld('שם פרטי הורה','user','pfirst',{req:1})+fld('שם משפחה הורה','user','plast',{req:1})+fld('מספר טלפון','phone','phone',{req:1,type:'tel'})+'<p class="cap mut">מספר טלפון שכבר רשום להורה קיים משייך אליו את הילד/ה. מספר חדש יוצר הורה חדש שממתין לאימות.</p></div>';
+ h+='<div class="card"><h3 class="t4">חוג ומגורים</h3><div class="field"><span class="lbl2">'+ic('ball')+'שם החוג <span class="req">*</span></span><div class="seg">'+Object.keys(D.acts).map(function(a){var on=f.acts.indexOf(a)>=0;return '<button type="button" aria-pressed="'+on+'"'+da('toggle',{f:'acts',v:a})+'>'+(on?ic('check',16):'')+esc(act(a).name)+'</button>'}).join('')+'</div>'+(S.errs.acts?'<div class="err" role="alert">'+ic('alert',14)+S.errs.acts+'</div>':'')+'</div>'+fld('כתובת מלאה','home','addr',{req:1})+fld('שם השכונה','pin','area',{req:1,sel:AREAS})+fld('יישוב','pin','city',{req:1})+'</div>';
+ h+=fld('הערות להסעה','edit','notes',{area:1});
+ if(id)h+='<div class="field"><span class="lbl2">סטטוס</span><div class="seg"><button type="button" aria-pressed="'+!!f.active+'"'+da('setF',{f:'active',v:'1'})+'>פעיל</button><button type="button" aria-pressed="'+!f.active+'"'+da('setF',{f:'active',v:'0'})+'>לא פעיל</button></div></div>';
  return Screen({role:'admin',kicker:'ניהול ילדים',title:id?'עריכת ילד':'הוספת ילד',back:true,body:h+formFoot(id)});
 }
 function viewActForm(){
@@ -996,8 +1002,8 @@ function viewDataList(){
  var c=S.view.cat,cfg=CATS[c],h='';
  if(c==='parents'){var np=Object.keys(D.parents).map(function(k){return admState(D.parents[k])});h+='<div class="seg" role="group" aria-label="סינון הורים">'+[['all','הכל'],['wait','ממתינים '+np.filter(function(x){return x==='wait'}).length],['ok','מורשים להסיע '+np.filter(function(x){return x==='ok'}).length]].map(function(x){var on=(S.parF||'all')===x[0];return '<button type="button" aria-pressed="'+on+'"'+da('parF',{v:x[0]})+'>'+(on?ic('check',16):'')+x[1]+'</button>'}).join('')+'</div>'}
  if(c==='rides')h+='<div class="seg" role="group" aria-label="הצגת הסעות">'+[['up','קרובות'],['closed','הסתיימו או בוטלו'],['all','הכל']].map(function(x){var on=(S.rideF||'up')===x[0];return '<button type="button" aria-pressed="'+on+'"'+da('rideF',{v:x[0]})+'>'+(on?ic('check',16):'')+x[1]+'</button>'}).join('')+'</div>';
+ h+=Btn(cfg.add,c==='rides'?{icon:'plus',a:'admNewRide'}:{icon:'plus',a:'admOpen',d:{v:cfg.form,id:''}});
  h+=searchBox(c,cfg.ph)+'<div id="listbox" class="stack">'+listOf(c)+'</div>';
- h+='<button type="button" class="fab fixed"'+(c==='rides'?da('admNewRide'):da('admOpen',{v:cfg.form,id:''}))+' aria-label="'+cfg.add+'">'+ic('plus')+'</button>';
  return Screen({role:'admin',kicker:'ניהול נתונים',title:cfg.t,back:true,body:h});
 }
 function accsList(){
@@ -1140,10 +1146,12 @@ function doImport(){
  toast(nK?'יובאו '+nP+(nP===1?' הורה':' הורים')+' ו-'+nK+(nK===1?' ילד':' ילדים')+(skipped?'. '+skipped+' שורות דולגו.':'.'):'לא יובאו שורות.');
 }
 /* ================= forms: open / save / delete ================= */
+function nameParts(o,fb){var n=String(o&&o.name||'').split(' ');return {first:(o&&o.first)||n[0]||'',last:(o&&o.last)||n.slice(1).join(' ')}}
+function kidFormOf(k){var p=D.parents[k.parent]||null,kn=nameParts(k),pn=nameParts(p);return {first:kn.first,last:kn.last,age:k.age?String(k.age):'',gender:k.gender||'',pfirst:pn.first,plast:pn.last,phone:p?p.phone:'',acts:k.acts.slice(),addr:k.addr,city:k.city||'',area:k.area,notes:k.notes,active:k.active}}
 function openForm(name,id){
  S.errs={};
- if(name==='parentForm'){var p=id?D.parents[id]:null;S.form=p?{name:p.name,phone:p.phone,email:p.email,addr:p.addr,area:p.area,drive:p.drive?'1':'0',lic:String(p.lic),ins:String(p.ins),bg:String(p.bg)}:{name:'',phone:'',email:'',addr:'',area:AREAS[0],drive:'0',lic:'0',ins:'0',bg:'0'}}
- if(name==='kidForm'){var k=id?D.kids[id]:null;S.form=k?{name:k.name,parent:k.parent||'',acts:k.acts.slice(),addr:k.addr,area:k.area,notes:k.notes,active:k.active}:{name:'',parent:'',acts:[],addr:'',area:AREAS[0],notes:'',active:true}}
+ if(name==='parentForm'){var p=id?D.parents[id]:null;S.form=p?{first:p.first||String(p.name).split(' ')[0],last:p.last||String(p.name).split(' ').slice(1).join(' '),phone:p.phone,email:p.email,addr:p.addr,city:p.city||'',area:p.area,drive:p.drive?'1':'0',lic:String(p.lic),ins:String(p.ins),bg:String(p.bg)}:{first:'',last:'',phone:'',email:'',addr:'',city:'',area:AREAS[0],drive:'0',lic:'0',ins:'0',bg:'0',kname:'',kage:'',kgender:''}}
+ if(name==='kidForm'){var k=id?D.kids[id]:null;S.form=k?kidFormOf(k):{first:'',last:'',age:'',gender:'',pfirst:'',plast:'',phone:'',acts:[],addr:'',city:'',area:AREAS[0],notes:'',active:true}}
  if(name==='actForm'){var a=id?D.acts[id]:null;S.form=a?{name:a.name,place:a.place,days:a.days.slice(),start:a.start,end:a.end,icon:a.icon}:{name:'',place:'',days:[],start:'17:00',end:'18:30',icon:'ball'}}
  if(name==='accForm'){var ac=id?acct(id):null;S.form={who:'',email:ac?ac.email:'',pw:'',active:(!ac||ac.active)?'1':'0'}}
  if(name==='rideForm'){var rr=ride(id);S.form={act:rr.act,dir:rr.dir,date:rr.date,time:rr.time,area:rr.area,total:String(rr.total)}}
@@ -1152,30 +1160,49 @@ function openForm(name,id){
 function saveForm(){
  var v=S.view,f=S.form,e={};
  if(v.name==='parentForm'){
-  if(!f.name.trim())e.name='חסר: שם מלא';
+  if(!f.first.trim())e.first='חסר: שם פרטי';
+  if(!f.last.trim())e.last='חסר: שם משפחה';
   if(!/^0\d{1,2}-?\d{7}$/.test(f.phone.trim()))e.phone='חסר: מספר טלפון תקין';
-  if(f.email&&!/^\S+@\S+\.\S+$/.test(f.email))e.email='כתובת אימייל לא תקינה';
-  if(!f.addr.trim())e.addr='חסר: כתובת';
-  if(f.drive==='1'&&!(v.id&&kidsOf(v.id).length))e.drive='הורה מורשה להסיע חייב להיות משויך לילד. שייכו ילד במסך הילד ואז אשרו הסעה.';
+  if(!f.email.trim())e.email='חסר: אימייל';
+  else if(!/^\S+@\S+\.\S+$/.test(f.email.trim()))e.email='כתובת אימייל לא תקינה';
+  if(!f.addr.trim())e.addr='חסר: כתובת מלאה';
+  if(!f.city.trim())e.city='חסר: יישוב';
+  if(!v.id){
+   if(!f.kname.trim())e.kname='חסר: שם הילד/ה';
+   if(!(+f.kage>=3&&+f.kage<=18&&Math.round(+f.kage)===+f.kage))e.kage=f.kage?'גיל בין 3 ל-18':'חסר: גיל';
+   if(!f.kgender)e.kgender='חסר: מין';
+  }
+  if(f.drive==='1'&&v.id&&!kidsOf(v.id).length)e.drive='הורה מורשה להסיע חייב להיות משויך לילד. שייכו ילד במסך הילד ואז אשרו הסעה.';
   if(Object.keys(e).length){S.errs=e;render();return}
   var p=v.id?D.parents[v.id]:null;
   if(!p){D.seq++;p=D.parents['p'+D.seq]={id:'p'+D.seq,child:null,ver:null}}
-  p.name=f.name.trim();p.phone=f.phone.trim();p.email=f.email.trim();p.addr=f.addr.trim();p.area=f.area;p.drive=f.drive==='1';p.lic=+f.lic;p.ins=+f.ins;p.bg=+f.bg;p.ver='4.11.2026';
-  toast('נשמר. '+p.name+' מופיע/ה כ'+({ok:'מאומת',no:'לא מאושר',wait:'ממתין לאימות'})[admState(p)]+'.');
+  p.first=f.first.trim();p.last=f.last.trim();p.name=p.first+' '+p.last;p.phone=f.phone.trim();p.email=f.email.trim();p.addr=f.addr.trim();p.city=f.city.trim();p.area=f.area;p.drive=f.drive==='1';p.lic=+f.lic;p.ins=+f.ins;p.bg=+f.bg;p.ver='4.11.2026';
+  if(!v.id){D.seq++;var nk='k'+D.seq;D.kids[nk]={id:nk,first:f.kname.trim(),last:p.last,name:f.kname.trim()+' '+p.last,age:Math.round(+f.kage),gender:f.kgender,acts:[],city:p.city,area:p.area,parent:p.id,addr:p.addr,notes:'',active:true};syncChild(p.id)}
+    toast('נשמר. '+p.name+' מופיע/ה כ'+({ok:'מאומת',no:'לא מאושר',wait:'ממתין לאימות'})[admState(p)]+'.');
  }
  if(v.name==='kidForm'){
-  if(!f.name.trim())e.name='חסר: שם הילד/ה';
-  if(!f.parent)e.parent='חסר: הורה משויך';
-  if(!f.acts.length)e.acts='חסר: לפחות חוג אחד';
-  if(!f.addr.trim())e.addr='חסר: כתובת';
-  var op=v.id&&D.kids[v.id]?D.kids[v.id].parent:null;
-  if(op&&op!==f.parent&&D.parents[op]&&D.parents[op].drive&&kidsOf(op).length<2)e.parent='זה הילד היחיד של '+D.parents[op].name+', שמורשה להסיע. אי אפשר לנתק אותו.';
+  if(!f.first.trim())e.first='חסר: שם פרטי';
+  if(!f.last.trim())e.last='חסר: שם משפחה';
+  if(!(+f.age>=3&&+f.age<=18&&Math.round(+f.age)===+f.age))e.age=f.age?'גיל בין 3 ל-18':'חסר: גיל';
+  if(!f.gender)e.gender='חסר: מין';
+  if(!f.pfirst.trim())e.pfirst='חסר: שם פרטי הורה';
+  if(!f.plast.trim())e.plast='חסר: שם משפחה הורה';
+  if(!/^0\d{1,2}-?\d{7}$/.test(f.phone.trim()))e.phone='חסר: מספר טלפון תקין';
+  if(!f.acts.length)e.acts='חסר: שם החוג (לפחות חוג אחד)';
+  if(!f.addr.trim())e.addr='חסר: כתובת מלאה';
+  if(!f.city.trim())e.city='חסר: יישוב';
+  var k=v.id?D.kids[v.id]:null,oldP=k?k.parent:null,pn=f.pfirst.trim()+' '+f.plast.trim(),ph=digits(f.phone);
+  var m=Object.keys(D.parents).map(function(x){return D.parents[x]}).filter(function(x){return digits(x.phone)===ph})[0]||null;
+  if(!e.phone&&m&&m.id!==oldP&&m.name!==pn)e.phone='המספר רשום להורה אחר: '+m.name+'. הזינו את שמו, או מספר אחר.';
+  if(!e.phone&&m&&oldP&&m.id!==oldP&&D.parents[oldP]&&D.parents[oldP].drive&&kidsOf(oldP).length<2)e.phone='זה הילד היחיד של '+D.parents[oldP].name+', שמורשה להסיע. אי אפשר לנתק אותו.';
   if(Object.keys(e).length){S.errs=e;render();return}
-  var k=v.id?D.kids[v.id]:null,oldP=k?k.parent:null;
+  var p=m||(oldP&&D.parents[oldP]&&kidsOf(oldP).length<2?D.parents[oldP]:null);
+  if(!p){D.seq++;p=D.parents['p'+D.seq]={id:'p'+D.seq,child:null,ver:null,email:'',drive:false,lic:0,ins:0,bg:0}}
+  p.first=f.pfirst.trim();p.last=f.plast.trim();p.name=pn;p.phone=f.phone.trim();p.addr=p.addr||f.addr.trim();p.city=p.city||f.city.trim();p.area=p.area||f.area;
   if(!k){D.seq++;k=D.kids['k'+D.seq]={id:'k'+D.seq}}
-  k.name=f.name.trim();k.parent=f.parent;k.acts=f.acts.slice();k.addr=f.addr.trim();k.area=f.area;k.notes=f.notes;k.active=!!f.active;
+  k.first=f.first.trim();k.last=f.last.trim();k.name=k.first+' '+k.last;k.age=Math.round(+f.age);k.gender=f.gender;k.parent=p.id;k.acts=f.acts.slice();k.addr=f.addr.trim();k.city=f.city.trim();k.area=f.area;k.notes=f.notes;k.active=v.id?!!f.active:true;
   syncChild(k.parent);if(oldP&&oldP!==k.parent)syncChild(oldP);
-  toast('נשמר: '+k.name+'.');
+  toast('נשמר: '+k.name+(v.id?'.':', הורה: '+p.name+'.'));
  }
  if(v.name==='actForm'){
   if(!f.name.trim())e.name='חסר: שם החוג';
@@ -1451,6 +1478,7 @@ var H={
  impClear:function(){S.imp={text:'',rows:null,stale:false};render()},
  impDo:function(){if(S.imp.stale||!S.imp.rows){H.impCheck();toast('הרשימה השתנתה. בדקו את התצוגה המקדימה ולחצו שוב.');return}doImport();render()},
  toggle:function(d){var l=S.form[d.f],i=l.indexOf(d.v);if(i>=0)l.splice(i,1);else l.push(d.v);delete S.errs[d.f];render()},
+ setS:function(d){S.form[d.f]=d.v;delete S.errs[d.f];render()},
  setF:function(d){S.form[d.f]=d.v==='1';render()},
  formSave:function(){saveForm()},
  formDel:function(){var g=delGuard();if(g){toast(g);return}S.modal={t:'del'};render()},
