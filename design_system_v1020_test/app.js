@@ -207,11 +207,13 @@ function Screen(o){
  return h+'</div>';
 }
 function BottomNav(cur){
- var items=[['home','בית','home'],['rides','ניהול הסעות','car'],['profile','פרופיל','user']];
- return '<nav class="nav" aria-label="ניווט ראשי"><div class="in">'+items.map(function(t){return '<button type="button" class="nav-i" '+(cur===t[0]?'aria-current="page"':'')+da('tab',{v:t[0]})+'>'+ic(t[2])+t[1]+'</button>'}).join('')+'</div>'+
+ var items=[['home','בית','home'],['rides','ניהול הסעות','car']];
+ return '<nav class="nav" aria-label="ניווט ראשי"><div class="in">'+items.map(function(t){return '<button type="button" class="nav-i" '+(cur===t[0]?'aria-current="page"':'')+da('tab',{v:t[0]})+'>'+ic(t[2])+t[1]+'</button>'}).join('')+notifNav()+'</div>'+
   '<button type="button" class="fab" data-a="newRide" aria-label="פתיחת הסעה חדשה">'+ic('plus')+'</button></nav>';
 }
-function bell(){var n=notifsFor(me()).length;return '<button type="button" class="circ" data-a="notifs" aria-label="התראות'+(n?', '+n+' חדשות':'')+'">'+ic('bell',22)+(n?'<span class="badge">'+n+'</span>':'')+'</button>'}
+/* notifications: last item of the bottom nav (left edge in RTL). Profile: round button at the top-left of the header. */
+function notifNav(){var n=notifsFor(me()).length;return '<button type="button" class="nav-i" data-a="notifs" aria-label="התראות'+(n?', '+n+' חדשות':'')+'">'+ic('bell')+'התראות'+(n?'<span class="badge">'+n+'</span>':'')+'</button>'}
+function profBtn(){return '<button type="button" class="circ"'+da('tab',{v:'profile'})+' aria-label="פרופיל">'+ic('user',22)+'</button>'}
 
 /* ================= domain logic ================= */
 function approvedKids(r){
@@ -471,7 +473,7 @@ function viewHome(){
  if(!k)body+=Note('אין ילד משויך לחשבון. מנהל החוג משייך ילדים להורים.','info','info');
  else if(t==='week')body+=weekBody(u,k,wk);
  else body+=futureBody(k,fu,wEnd,false);
- return Screen({role:'parent',kicker:k?'הורה של '+esc(first(k.name)):'הורה',title:'שלום, '+esc(first(u.name)),bubble:bub,mascot:72,look:'right',actions:bell(),nav:'home',body:body});
+ return Screen({role:'parent',kicker:k?'הורה של '+esc(first(k.name)):'הורה',title:'שלום, '+esc(first(u.name)),bubble:bub,mascot:72,look:'right',actions:profBtn(),nav:'home',body:body});
 }
 function weekBody(u,k,wk){
  var h='';
@@ -624,7 +626,7 @@ function viewRides(){
   if(!wk.length&&!fu.length)h+=Empty('car','אין הסעות שאתם מסיעים','אפשר לפתוח הסעה חדשה בכפתור הפלוס.');
  }
  var bub=t==='join'?(k?(jn?'מצאתי הסעות שמתאימות ל'+esc(first(k.name))+'.':'אין עדיין הסעות להצטרפות.'):'אין ילד משויך לחשבון.'):!u.drive?'כאן יופיעו הסעות שאתם מסיעים.':pend.length?'יש '+pend.length+(pend.length===1?' בקשה שממתינה':' בקשות שממתינות')+' לאישור שלך.':up.length?'יש לך '+up.length+(up.length===1?' הסעה קרובה.':' הסעות קרובות.'):'אין הסעות קרובות.';
- return Screen({role:role,kicker:u.drive?'הורה מסיע':'הורה',title:'ניהול הסעות',bubble:bub,nav:'rides',actions:bell(),body:h});
+ return Screen({role:role,kicker:u.drive?'הורה מסיע':'הורה',title:'ניהול הסעות',bubble:bub,nav:'rides',actions:profBtn(),body:h});
 }
 function viewDetail(){
  var r=ride(S.view.id),u=me(),kids=approvedKids(r),a=act(r.act),w=windowState(r),pend=pendingFor(u.id).filter(function(p){return p.r.id===r.id}).length,h='';
@@ -660,7 +662,7 @@ function viewProfile(){
   h+='<h2 class="t4">היסטוריית הסעות</h2>'+(old.length?old.map(function(r){return rideCard(r,[])}).join(''):Empty('clock','אין עדיין היסטוריית הסעות','הסעות משבועות קודמים יופיעו כאן.'));
  }
  h+=Btn('החלפת משתמש',{v:'secondary',a:'logout'});
- return Screen({role:'parent',kicker:'הפרופיל שלי',title:esc(first(u.name)),nav:'profile',actions:bell(),body:h});
+ return Screen({role:'parent',kicker:'הפרופיל שלי',title:esc(first(u.name)),nav:'profile',body:h});
 }
 /* ================= child ================= */
 function viewChild(){
