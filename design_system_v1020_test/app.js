@@ -838,16 +838,14 @@ function actsList(){
  });
  return h+'</div>';
 }
-function admRideRows(a,f){
- var today=dstr(now());
+function admRideRows(a,t){
+ var we=weekEnd(),ws=dstr(dayAdd(now(),-now().getDay()));
  return D.rides.filter(function(r){
-  if(r.act!==a.id)return false;
-  var up=(r.status==='open'||r.status==='full')&&r.date>=today;
-  return f==='all'||(f==='up'?up:!up);
- }).sort(function(x,y){return f==='up'?rdt(x)-rdt(y):rdt(y)-rdt(x)});
+  return r.act===a.id&&(t==='future'?r.date>we:r.date>=ws&&r.date<=we);
+ }).sort(function(x,y){return rdt(x)-rdt(y)});
 }
 function AdmActStrip(a,f){
- var rs=admRideRows(a,f),key='adm|'+a.id,open=S.cards.hasOwnProperty(key)?S.cards[key]:rs.length>0,id='adm_'+a.id;
+ var rs=admRideRows(a,f),key='adm|'+f+'|'+a.id,open=S.cards.hasOwnProperty(key)?S.cards[key]:rs.length>0,id='adm_'+f+'_'+a.id;
  var sub='יום '+a.days.join(', ')+' · '+a.start+'–'+a.end,sum=rs.length?rs.length+(rs.length===1?' הסעה':' הסעות'):'אין הסעות';
  var body=rs.length?rs.map(function(r){var d=D.parents[r.driver];
   return '<button type="button" class="arow"'+da('admOpen',{v:'rideForm',id:r.id})+'>'+Avatar(d?d.name:'?',r.dir==='to'?'sky':'peach',36,d?d.name:'מסיע לא ידוע')+'<span class="grow"><span class="bs">'+wd(r.date)+' · '+r.time+'</span><span class="cap mut">'+esc(d?d.name:'מסיע לא ידוע')+' · '+esc(r.area)+' · '+(r.total-r.free)+'/'+r.total+' מקומות</span></span><span class="col" style="gap:4px;align-items:flex-end">'+DirChip(r.dir)+rideChip(r)+'</span></button>'}).join(''):'<p class="cap mut">אין הסעות להצגה בחוג הזה.</p>';
@@ -856,9 +854,10 @@ function AdmActStrip(a,f){
   '<div class="cwrap'+(open?'':' closed')+'" id="'+id+'"><div class="cin"><div class="cbd">'+body+'</div></div></div></article>';
 }
 function viewAdmRides(){
- var f=S.rideF||'up',h='<div class="seg" role="group" aria-label="הצגת הסעות">'+[['up','קרובות'],['closed','הסתיימו או בוטלו'],['all','הכל']].map(function(x){var on=f===x[0];return '<button type="button" aria-pressed="'+on+'"'+da('rideF',{v:x[0]})+'>'+(on?ic('check',16):'')+x[1]+'</button>'}).join('')+'</div>';
- var acts=Object.keys(D.acts).map(function(k){return D.acts[k]});
- h+=acts.length?acts.map(function(a){return AdmActStrip(a,f)}).join(''):Empty('ball','אין חוגים','אפשר להוסיף חוג בכפתור הפלוס.');
+ var t=S.admRideTab==='future'?'future':'week',acts=Object.keys(D.acts).map(function(k){return D.acts[k]});
+ var cnt=function(x){return acts.reduce(function(n,a){return n+admRideRows(a,x).length},0)};
+ var h=Tabs([['week','השבוע',cnt('week')||''],['future','מועדים עתידיים',cnt('future')||'']],t,'admRideTab');
+ h+=acts.length?acts.map(function(a){return AdmActStrip(a,t)}).join(''):Empty('ball','אין חוגים','אפשר להוסיף חוג בכפתור הפלוס.');
  return Screen({role:'admin',kicker:'מנהל החוג',title:'ניהול הסעות',nav:'rides',actions:admHdr(),body:h});
 }
 function admHdr(){return '<button type="button" class="circ" data-a="admProfile" aria-label="הפרופיל שלי">'+ic('user',22)+'</button>'}
@@ -866,6 +865,14 @@ function AdminNav(cur){
  var items=[['dash','סקירה','home'],['rides','ניהול הסעות','car'],['msgs','הודעות','mega']];
  return '<nav class="nav" aria-label="ניווט ראשי"><div class="in">'+items.map(function(t){return '<button type="button" class="nav-i" '+(cur===t[0]?'aria-current="page"':'')+da('admTab',{v:t[0]})+'>'+ic(t[2])+t[1]+'</button>'}).join('')+'</div>'+
   '<button type="button" class="fab" data-a="plus" aria-label="הוספה: הוספת הורה, ילד או חוג, פרסום התראה, כתיבת הודעה, פתיחת הסעה" aria-haspopup="dialog">'+ic('plus')+'</button></nav>';
+}
+function AnnStrip(o){
+ var l=D.ann.filter(function(a){return a.aud===o.id}).reverse(),key='ann|'+o.id,open=S.cards.hasOwnProperty(key)?S.cards[key]:l.length>0,id='ann_'+o.id;
+ var sum=l.length?l.length+(l.length===1?' התראה':' התראות'):'אין התראות';
+ var body=l.length?l.map(function(a){return '<button type="button" class="arow"'+da('msgsOpen')+'><span class="grow"><span class="bs">'+esc(a.title)+'</span><span class="cap mut">'+esc(a.when)+'</span><span class="bsm">'+esc(a.body)+'</span></span>'+(a.status==='sent'?StatusChip('approved','נשלחה'):StatusChip('pending','מתוזמנת'))+'</button>'}).join(''):'<p class="cap mut">עדיין לא נשלחו התראות ל'+esc(o.full)+'.</p>';
+ return '<article class="card act" data-card="'+esc(key)+'"><button type="button" class="act-hd tog" aria-expanded="'+open+'" aria-controls="'+id+'" aria-label="'+esc(togLabel(o.full,sum,open))+'"'+da('toggleCard',{key:key,name:o.full,date:sum})+'>'+
+  '<div class="actic">'+ic(o.icon,26)+'</div><div class="grow"><h3 class="t3">'+esc(o.full)+'</h3><div class="bsm mut">'+o.sub+'</div><div class="bsm mut sum">'+sum+'</div></div><span class="chev">'+ic('down',22)+'</span></button>'+
+  '<div class="cwrap'+(open?'':' closed')+'" id="'+id+'"><div class="cin"><div class="cbd">'+body+'</div></div></div></article>';
 }
 function viewAdmin(){
  if(S.admTab==='rides')return viewAdmRides();
@@ -875,14 +882,13 @@ function viewAdmin(){
  var tile=function(icon,n,label,cat){return '<button type="button" class="card"'+da('dataOpen',{v:cat})+'><div class="lrow"><div class="actic">'+ic(icon,26)+'</div><div class="grow"><div class="bs">'+label+'</div></div><b class="t3">'+n+'</b>'+ic('chevron')+'</div></button>'};
  h+=tile('user',s.kids,'ילדים','kids')+tile('users',s.parents,'הורים','parents')+tile('ball',s.acts,'חוגים','acts')+'<button type="button" class="card"'+da('admTab',{v:'rides'})+'><div class="lrow"><div class="actic">'+ic('car',26)+'</div><div class="grow"><div class="bs">הסעות קרובות</div></div><b class="t3">'+s.up+'</b>'+ic('chevron')+'</div></button>';
  h+='<div class="sec-t"><h2 class="t4">התראות לכל החוגים</h2>'+Btn('לכל ההתראות',{v:'secondary',sm:true,inline:true,a:'msgsOpen'})+'</div>';
- var al=D.ann.slice().reverse().slice(0,4);
- if(!al.length)h+=Empty('mega','אין התראות','התראה חדשה נשלחת מכפתור ה-+.');
- else h+=al.map(function(a){return '<button type="button" class="card"'+da('msgsOpen')+'><div class="sec-t"><h3 class="t4">'+esc(a.title)+'</h3>'+(a.status==='sent'?StatusChip('approved','נשלחה'):StatusChip('pending','מתוזמנת'))+'</div><div class="cap mut">'+(a.aud==='all'?'כל החוגים':esc(act(a.aud).full))+' · '+esc(a.when)+'</div><p class="bsm">'+esc(a.body)+'</p></button>'}).join('');
+ h+=AnnStrip({id:'all',full:'כל החוגים',icon:'mega',sub:'התראות לכל ההורים'})+Object.keys(D.acts).map(function(k){var a=D.acts[k];return AnnStrip({id:a.id,full:a.full,icon:a.icon||'ball',sub:'התראות להורי החוג'})}).join('');
+
  
  return Screen({role:'admin',kicker:'מנהל החוג',title:'סקירה',nav:'dash',actions:admHdr(),body:h});
 }
 function viewAdmMsgs(){
- var t=S.msgTab||'ann',h=Tabs([['ann','התראות להורים'],['talk','לוח שיתופי']],t,'msgTab');
+ var t=S.msgTab||'ann',h=Tabs([['ann','התראות להורים'],['talk','לוח הודעות שיתופי']],t,'msgTab');
  if(t==='ann'){
   h+=Btn('התראה חדשה',{icon:'plus',a:'annOpen'});
   if(!D.ann.length)h+=Empty('mega','אין התראות');
@@ -1435,6 +1441,7 @@ var H={
  dataHome:function(){S.q.all='';admPush({name:'data'})},
  dataOpen:function(d){S.q[d.v]='';S.parF=d.f||'all';admPush({name:'dataList',cat:d.v})},
  dataImport:function(){S.imp={text:'',rows:null,stale:false};admPush({name:'import'})},
+ admRideTab:function(d){S.admRideTab=d.v==='future'?'future':'week';render()},
  rideF:function(d){S.rideF=d.v;render()},
  admNewRide:function(){S.open=initOpen();admPush({name:'new'})},
  genPw:function(){S.form.pw=genPw();render()},
