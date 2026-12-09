@@ -91,6 +91,14 @@ function seed(){
    {id:'q2',parent:'michal',child:'noam',act:'judo',out:'r3',back:'r4',so:'pending',sb:'approved',end:null}
   ],
   ann:[{id:'n1',title:'שינוי בשעת ההסעה',body:'ההסעה של חוג כדורסל תצא 10 דקות מוקדם יותר.',aud:'bb',status:'sent',when:'8.11'}],
+  /* "שיח": the parents' message wall. Plain text only. n = order (higher is newer). */
+  talk:[
+   {n:1,from:'dana',act:'bb',kid:null,at:'2026-11-08T07:55',text:'שלום לכולם, ביום שני אני יכולה להחזיר מהחוג בכדורסל. יש לי 2 מקומות פנויים.'},
+   {n:2,from:'or',act:'bb',kid:'yuval',at:'2026-11-08T08:20',text:'תודה דנה! ליובל כבר סודרה הסעה.'},
+   {n:3,from:'yael',act:'judo',kid:null,at:'2026-11-08T08:41',text:'ביום רביעי אני מסיעה לג׳ודו הלוך וחזור, יש מקום לעוד ילד.'},
+   {n:4,from:'sharon',act:'bb',kid:'gal',at:'2026-11-08T09:10',text:'מזכירה שההסעה של חוג כדורסל יוצאת 10 דקות מוקדם יותר.'},
+   {n:5,from:'michal',act:'judo',kid:'noam',at:'2026-11-08T09:32',text:'תודה יעל, שלחתי בקשה לג׳ודו.'}
+  ],
   seq:10
  };
 }
@@ -99,9 +107,11 @@ var KEY='saferide-v1020-test';
 function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.D&&j.D.rides)return j}catch(e){}return null}
 var saved=load();
 var D=saved?saved.D:seed();
+if(!D.talk)D.talk=seed().talk;
 var S={role:saved?saved.role:null,clock:saved?saved.clock:'a',theme:saved?saved.theme:'auto',motion:saved&&saved.motion||'auto',
- tab:'home',homeTab:'week',rideTab:null,view:null,modal:null,open:null,form:null,errs:{},q:{},annTab:'new',admTab:'dash',sig:'',focus:null,joinAct:'',cards:{},futWeeks:8,flash:null};
+ tab:'home',homeTab:'week',rideTab:null,view:null,modal:null,open:null,form:null,errs:{},q:{},annTab:'new',notifTab:'alerts',talkDraft:'',talkAct:'',admTab:'dash',sig:'',focus:null,joinAct:'',cards:{},futWeeks:8,flash:null};
 S.chat={msgs:[],draft:''};
+var T0=Date.now();
 var root=document.getElementById('root');
 function save(){try{localStorage.setItem(KEY,JSON.stringify({D:D,role:S.role,clock:S.clock,theme:S.theme,motion:S.motion}))}catch(e){}}
 function applyTheme(){
@@ -503,9 +513,45 @@ function joinBody(u,k){
  if(!l.length)h+=Empty('cal','אין חוגים להצטרפות כרגע.','מנהל החוג מעדכן את לוח החוגים. כשתיפתח הסעה שמתאימה, היא תופיע כאן.');
  return h+futureBody(k,fu,wEnd,false);
 }
+/* "שיח": newest message on top, WhatsApp-style bubbles with full name, time and text. Text only (always escaped, never HTML). */
+var TALK_MAX=500;
+var NAME_CLR=['--action-text','--back-fg','--ok-fg','--accent-text','--out-fg'];
+function nameClr(id){var s=0;for(var i=0;i<id.length;i++)s+=id.charCodeAt(i);return 'var('+NAME_CLR[s%NAME_CLR.length]+')'}
+/* class and child of the message, one line under the sender name; each part is left out when it is not known */
+function talkCtx(m){
+ var a=m.act&&act(m.act),k=m.kid&&D.kids[m.kid],parts=[];
+ if(a)parts.push(a.full);
+ if(k)parts.push('הילד: '+k.name);
+ return parts.length?'<div class="bc">'+parts.map(esc).join(' · ')+'</div>':'';
+}
+/* classes the sender can write about: the classes of their child, or all classes for a parent without a child */
+function talkActs(u){var k=kidOf(u);return k&&k.acts.length?k.acts.filter(function(a){return D.acts[a]}):Object.keys(D.acts)}
+function talkBubble(m,u){
+ var p=D.parents[m.from],own=!!u&&m.from===u.id,nm=p?p.name:'משתמש לא ידוע';
+ return '<div class="bub '+(own?'own':'oth')+'"><div class="bn" style="color:'+nameClr(String(m.from))+'">'+esc(nm)+'</div>'+talkCtx(m)+'<div class="bt">'+esc(m.text)+'</div><div class="bm">'+hhmm(new Date(m.at))+'</div></div>';
+}
+function talkBody(u){
+ var list=D.talk.slice().sort(function(a,b){return b.n-a.n}),h='',acts=talkActs(u),sel=acts.indexOf(S.talkAct)>=0?S.talkAct:acts[0],k=kidOf(u);
+ h+='<form class="card talkf" data-submit="talk"><div class="field"><label for="talkAct">'+ic('ball')+'חוג</label><select id="talkAct" class="in">'+acts.map(function(a){return '<option value="'+esc(a)+'"'+(a===sel?' selected':'')+'>'+esc(act(a).full)+'</option>'}).join('')+'</select></div>'+(k?'<p class="cap mut">הילד שיופיע בהודעה: '+esc(k.name)+'</p>':'')+'<div class="field"><label for="talkIn">הודעה לקבוצה</label><textarea id="talkIn" class="in" rows="2" maxlength="'+TALK_MAX+'" placeholder="כתבו הודעה (טקסט בלבד)">'+esc(S.talkDraft)+'</textarea></div>'+
+  '<button type="submit" class="btn primary block">'+ic('send')+'שליחה</button></form>';
+ h+='<div class="talk" aria-label="הודעות, החדשה ביותר למעלה">'+(list.length?list.map(function(m){return talkBubble(m,u)}).join(''):Empty('mega','עוד אין הודעות','תהיו הראשונים לכתוב.'))+'</div>';
+ return h;
+}
+function sendTalk(){
+ var u=me(),i=document.getElementById('talkIn'),t=String(i?i.value:S.talkDraft).replace(/\r\n?/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,TALK_MAX);
+ if(!u)return;
+ if(!t){toast('כתבו הודעה לפני השליחה.');return}
+ var sa=document.getElementById('talkAct'),acts=talkActs(u),a=sa&&acts.indexOf(sa.value)>=0?sa.value:(acts.indexOf(S.talkAct)>=0?S.talkAct:acts[0]),k=kidOf(u);
+ D.seq++;var d=new Date(now().getTime()+(Date.now()-T0));D.talk.push({n:D.seq,from:u.id,at:dstr(d)+'T'+hhmm(d),act:a,kid:k?k.id:null,text:t});
+ S.talkDraft='';S.notifTab='talk';render();
+}
 function viewNotifs(){
- var u=me(),l=notifsFor(u),h='';
- if(!l.length)h=Empty('bell','אין התראות חדשות');
+ var u=me(),l=notifsFor(u),t=S.notifTab==='talk'?'talk':'alerts',h=Tabs([['alerts','התראות',l.length||'',l.length?'התראות, '+l.length+' חדשות':''],['talk','שיח']],t,'notifTab');
+ if(t==='talk'){
+  h+=talkBody(u);
+  return Screen({role:'parent',kicker:'הודעות בין ההורים',title:'התראות',back:true,nav:'notifs',actions:profBtn(),body:h});
+ }
+ if(!l.length)h+=Empty('bell','אין התראות חדשות');
  l.forEach(function(n){
   if(n.t==='ann')h+=annCard(n.a);
   else{var r=n.r,k=kidOf(u);h+='<div class="card"><div class="act-hd"><div class="actic" style="background:var(--ok-bg);color:var(--ok-fg)">'+ic('flag',24)+'</div><div class="grow"><h3 class="t4">ההסעה הסתיימה</h3><div class="cap mut">'+esc(act(r.act).full)+' · '+DIR[r.dir].n+(r.doneAt?' · '+hhmm(new Date(r.doneAt)):'')+'</div></div></div>'+arrChip(r,k.id)+'</div>'}
@@ -1018,6 +1064,8 @@ var H={
   S.cards[d.key]=open;el.setAttribute('aria-expanded',open);el.setAttribute('aria-label',togLabel(d.name,d.date,open));
   if(w)w.classList.toggle('closed',!open);
  },
+
+ notifTab:function(d){S.notifTab=d.v==='talk'?'talk':'alerts';render()},
  rideTab:function(d){S.tab='rides';S.rideTab=d.v==='join'?'join':'mine';S.view=null;render()},
  reqsTab:function(d){var r=ride(d.id);S.tab='rides';S.rideTab='mine';S.flashRide=d.id;S.view=null;render()},
  notifs:function(){go({name:'notifs'})},
@@ -1073,11 +1121,14 @@ document.addEventListener('click',function(e){
 });
 document.addEventListener('submit',function(e){
  var f=e.target;
+
+ if(f.dataset&&f.dataset.submit==='talk'){e.preventDefault();sendTalk();return}
  if(f.dataset&&f.dataset.submit==='chat'){e.preventDefault();var i=document.getElementById('chatIn');var t=i?i.value:'';S.chat.draft='';chatAsk(t);S.focusChat=true;render()}
 });
 document.addEventListener('input',function(e){
  var t=e.target;
  if(t.id==='chatIn'){S.chat.draft=t.value;return}
+ if(t.id==='talkIn'){S.talkDraft=t.value;return}
  if(t.dataset.search){S.q[t.dataset.search]=t.value;refreshList(t.dataset.search);return}
  if(t.dataset.ot&&S.open){S.open.text=t.value;return}
  if(t.dataset.f&&S.form){S.form[t.dataset.f]=t.value;if(S.errs[t.dataset.f])delete S.errs[t.dataset.f]}
@@ -1085,6 +1136,7 @@ document.addEventListener('input',function(e){
 document.addEventListener('change',function(e){
  var t=e.target;
  if(t.id==='selRole'){S.chat=newChat();S.modal=null;if(!t.value){S.role=null}else{S.role=t.value;S.tab='home';S.homeTab='week';S.cards={};S.futWeeks=8;S.rideTab=null;S.admTab='dash'}S.view=null;S.form=null;S.open=null;render();return}
+ if(t.id==='talkAct'){S.talkAct=t.value;return}
  if(t.id==='selClock'){S.clock=t.value;render();return}
  if(t.dataset.o&&S.open){S.open[t.dataset.o]=t.value;render();return}
  if(t.dataset.f&&S.form){S.form[t.dataset.f]=t.value}
