@@ -222,16 +222,15 @@ function RidiBtn(size,look){
  var d=size>72?84:68;
  return '<button type="button" class="ridi'+(HINT?' hint':'')+'" data-a="chat" aria-label="שיחה עם רידי" style="width:'+d+'px;height:'+d+'px">'+Ridi(d-24,look||'center')+'</button>';
 }
-/* small speech bubble that comes out of Ridi's circle. Shown until the first time the chat is opened (HINT). */
+/* small speech bubble that comes out of Ridi's circle. Always shown, on every screen with Ridi. */
 function RidiSay(size){
- if(!HINT)return '';
  var d=size>72?84:68;
  return '<div class="ridi-say" data-a="chat" aria-hidden="true" style="left:calc(var(--space-4) + '+d+'px + 10px)"><b>אני רידי,</b><br>סוכן ה-AI החכם שלך</div>';
 }
 function Screen(o){
  var size=o.mascot===undefined?72:o.mascot;
  if(!o.bubble)o.bubble='צריכים עזרה? אפשר לשאול אותי.';
- var h='<div class="screen" data-role="'+o.role+'"><header class="hd '+o.role+' m'+size+(HINT?' sayon':'')+'">'+
+ var h='<div class="screen" data-role="'+o.role+'"><header class="hd '+o.role+' m'+size+' sayon'+'">'+
   '<div class="hd-top">'+(o.back?'<button type="button" class="circ" data-a="'+(o.back===true?'back':o.back)+'" aria-label="חזרה">'+ic('fwd',24)+'</button>':'<span class="sp"></span>')+
   '<button type="button" class="demo" data-a="demo">'+ic('sliders',16)+'מצב הדגמה</button>'+
   '<span class="acts">'+(o.actions||'<span class="sp"></span>')+'</span></div>'+
