@@ -100,7 +100,7 @@ function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.D&&j.D.r
 var saved=load();
 var D=saved?saved.D:seed();
 var S={role:saved?saved.role:null,clock:saved?saved.clock:'a',theme:saved?saved.theme:'auto',motion:saved&&saved.motion||'auto',
- tab:'home',homeTab:'week',rideTab:'week',view:null,modal:null,open:null,form:null,errs:{},q:{},annTab:'new',admTab:'dash',sig:'',focus:null,joinAct:'',cards:{},futWeeks:8,flash:null};
+ tab:'home',homeTab:'week',rideTab:null,view:null,modal:null,open:null,form:null,errs:{},q:{},annTab:'new',admTab:'dash',sig:'',focus:null,joinAct:'',cards:{},futWeeks:8,flash:null};
 S.chat={msgs:[],draft:''};
 var root=document.getElementById('root');
 function save(){try{localStorage.setItem(KEY,JSON.stringify({D:D,role:S.role,clock:S.clock,theme:S.theme,motion:S.motion}))}catch(e){}}
@@ -207,7 +207,7 @@ function Screen(o){
  return h+'</div>';
 }
 function BottomNav(cur){
- var items=[['home','בית','home'],['rides','ההסעה שלי','car'],['profile','פרופיל','user']];
+ var items=[['home','בית','home'],['rides','ניהול הסעות','car'],['profile','פרופיל','user']];
  return '<nav class="nav" aria-label="ניווט ראשי"><div class="in">'+items.map(function(t){return '<button type="button" class="nav-i" '+(cur===t[0]?'aria-current="page"':'')+da('tab',{v:t[0]})+'>'+ic(t[2])+t[1]+'</button>'}).join('')+'</div>'+
   '<button type="button" class="fab" data-a="newRide" aria-label="פתיחת הסעה חדשה">'+ic('plus')+'</button></nav>';
 }
@@ -462,14 +462,15 @@ function weekTitle(date,wEnd){
 }
 /* ================= parent: home ================= */
 function viewHome(){
- var u=me(),k=kidOf(u),wEnd=weekEnd(),all=k?homeSlots(u,k):[],wk=all.filter(function(s){return s.date<=wEnd}),fu=all.filter(function(s){return s.date>wEnd}),t=S.homeTab==='future'?'future':'week',body='';
+ /* home shows what is already requested or arranged. Cards that still need a join request live in "ניהול הסעות", tab "להצטרף להסעה". */
+ var u=me(),k=kidOf(u),wEnd=weekEnd(),slots=k?homeSlots(u,k):[],all=slots.filter(function(s){return !isJoinSlot(s)}),wk=all.filter(function(s){return s.date<=wEnd}),fu=all.filter(function(s){return s.date>wEnd}),t=S.homeTab==='future'?'future':'week',body='';
  var pend=all.filter(function(s){return s.state==='pending'}).length,hasPlan=all.some(function(s){return s.state==='settled'||s.state==='pending'});
- var jw=wk.filter(function(s){return s.state==='join'}).length,jf=fu.filter(function(s){return s.state==='join'}).length,jt=jw+jf;
- var bub=pend?'יש בקשה שממתינה לאישור המסיעים.':jt&&k?'מצאתי הסעות שמתאימות ל'+esc(first(k.name))+'.':hasPlan&&k?'ההסעות של '+esc(first(k.name))+' מסודרות.':'אין עדיין הסעות. כשתיפתח הסעה שמתאימה, היא תופיע כאן.';
- body+=Tabs([['week','השבוע',jw||'',jw?'השבוע, '+jw+(jw===1?' הסעה להצטרפות':' הסעות להצטרפות'):''],['future','חוגים עתידיים',jf||'',jf?'חוגים עתידיים, '+jf+(jf===1?' הסעה להצטרפות':' הסעות להצטרפות'):'']],t,'homeTab');
+ var jt=slots.filter(function(s){return s.state==='join'}).length;
+ var bub=pend?'יש בקשה שממתינה לאישור המסיעים.':jt&&k?'מצאתי הסעות שמתאימות ל'+esc(first(k.name))+'. הן ב"ניהול הסעות", בלשונית "להצטרף להסעה".':hasPlan&&k?'ההסעות של '+esc(first(k.name))+' מסודרות.':'אין עדיין הסעות. כשתיפתח הסעה שמתאימה, היא תופיע ב"ניהול הסעות".';
+ body+=Tabs([['week','השבוע'],['future','חוגים עתידיים']],t,'homeTab');
  if(!k)body+=Note('אין ילד משויך לחשבון. מנהל החוג משייך ילדים להורים.','info','info');
  else if(t==='week')body+=weekBody(u,k,wk);
- else body+=futureBody(k,fu,wEnd);
+ else body+=futureBody(k,fu,wEnd,false);
  return Screen({role:'parent',kicker:k?'הורה של '+esc(first(k.name)):'הורה',title:'שלום, '+esc(first(u.name)),bubble:bub,mascot:72,look:'right',actions:bell(),nav:'home',body:body});
 }
 function weekBody(u,k,wk){
@@ -477,19 +478,28 @@ function weekBody(u,k,wk){
  kidRides(k.id).forEach(function(r){if(windowState(r)==='open'&&r.status!=='cancelled')h+=guardCard(r,k)});
  var an=annFor(u)[0];if(an)h+=annCard(an);
  wk.forEach(function(s){h+=HomeCard(s,k,true)});
- if(!wk.length)h+=Empty('cal','אין חוגים השבוע','',Btn('לחוגים עתידיים',{v:'secondary',a:'homeTab',d:{v:'future'},inline:true}));
+ if(!wk.length)h+=Empty('cal','אין עדיין בקשות או הסעות השבוע','אפשר לבקש הסעה ב"ניהול הסעות".',Btn('להצטרף להסעה',{v:'secondary',a:'rideTab',d:{v:'join'},inline:true}));
  return h;
 }
-function futureBody(k,fu,wEnd){
+function isJoinSlot(s){return s.state==='join'||s.state==='empty'}
+/* cards grouped by week; "more" adds the load-more button (used by the join tab) */
+function futureBody(k,fu,wEnd,more){
  var h='',last=0;
  fu.forEach(function(s){
   var w=weekTitle(s.date,wEnd);
   if(w.wk!==last){last=w.wk;h+='<div class="sec-t"><h2 class="t4">'+w.t+'</h2>'+(w.r?'<span class="cap mut">'+w.r+'</span>':'')+'</div>'}
   h+=HomeCard(s,k,false);
  });
- if(!fu.length)h+=Empty('cal','אין חוגים עתידיים כרגע.','מנהל החוג מעדכן את לוח החוגים.');
- h+=Btn('הצגת עוד 4 שבועות',{v:'secondary',a:'moreWeeks'});
+ if(!fu.length&&!more)h+=Empty('cal','אין חוגים עתידיים עם בקשה או הסעה.','אפשר לבקש הסעה ב"ניהול הסעות".',Btn('להצטרף להסעה',{v:'secondary',a:'rideTab',d:{v:'join'},inline:true}));
+ if(more)h+=Btn('הצגת עוד 4 שבועות',{v:'secondary',a:'moreWeeks'});
  return h;
+}
+/* "ניהול הסעות" > "להצטרף להסעה": class cards that still need a join request, this week first, then later weeks */
+function joinBody(u,k){
+ var wEnd=weekEnd(),l=homeSlots(u,k).filter(isJoinSlot),wk=l.filter(function(s){return s.date<=wEnd}),fu=l.filter(function(s){return s.date>wEnd}),h='';
+ if(wk.length){h+='<div class="sec-t"><h2 class="t4">השבוע</h2></div>';wk.forEach(function(s){h+=HomeCard(s,k,true)})}
+ if(!l.length)h+=Empty('cal','אין חוגים להצטרפות כרגע.','מנהל החוג מעדכן את לוח החוגים. כשתיפתח הסעה שמתאימה, היא תופיע כאן.');
+ return h+futureBody(k,fu,wEnd,true);
 }
 function viewNotifs(){
  var u=me(),l=notifsFor(u),h='';
@@ -595,25 +605,26 @@ function reqBlock(p){
 }
 function viewRides(){
  var u=me(),h='',role=u.drive?'driver':'parent';
- if(!u.drive){
-  h=Empty('car','אין הסעות שאתם מסיעים','פתיחת הסעה זמינה להורים שמנהל החוג אישר להסיע.',Btn('חיפוש הסעה לחוג',{v:'secondary',a:'homeTab',d:{v:'week'},inline:true}));
-return Screen({role:role,kicker:'הורה',title:'ההסעה שלי',bubble:'כאן יופיעו הסעות שאתם מסיעים.',nav:'rides',actions:bell(),body:h});
- }
- var mine=D.rides.filter(function(r){return r.driver===u.id}),pend=pendingFor(u.id),t=S.rideTab==='future'?'future':'week';
+ /* two tabs: "הסעות שלי" (rides I drive, one list) and "להצטרף להסעה" (class cards that still need a join request) */
+ var k=kidOf(u),t=S.rideTab||(u.drive?'mine':'join'),slots=k?homeSlots(u,k):[],jn=slots.filter(function(s){return s.state==='join'}).length;
+ var mine=D.rides.filter(function(r){return r.driver===u.id}),pend=u.drive?pendingFor(u.id):[];
  var up=mine.filter(function(r){return r.status!=='cancelled'&&r.status!=='completed'}).sort(function(a,b){return rdt(a)-rdt(b)});
- /* this week = Sunday to Saturday, finished and cancelled rides included. Later = after this Saturday. Earlier weeks are not listed. */
- var wStart=dstr(dayAdd(now(),-now().getDay())),wEnd=weekEnd(),byTime=function(a,b){return rdt(a)-rdt(b)};
- var wk=mine.filter(function(r){return r.date>=wStart&&r.date<=wEnd}).sort(byTime),fu=mine.filter(function(r){return r.date>wEnd}).sort(byTime);
- var pw=pend.filter(function(p){return p.r.date<=wEnd}).length,pf=pend.length-pw,pl=function(n){return n+(n===1?' בקשה ממתינה':' בקשות ממתינות')};
- h+=Tabs([['week','השבוע',pw||'',pw?'השבוע, '+pl(pw):''],['future','נסיעות עתידיות',pf||'',pf?'נסיעות עתידיות, '+pl(pf):'']],t,'rideTab');
- if(t==='week'){
-  h+=wk.length?wk.map(function(r){return rideCard(r,pend)}).join(''):Empty('car','אין הסעות השבוע','אפשר לפתוח הסעה חדשה בכפתור הפלוס.');
+ var pl=function(n){return n+(n===1?' בקשה ממתינה':' בקשות ממתינות')};
+ h+=Tabs([['mine','הסעות שלי',pend.length||'',pend.length?'הסעות שלי, '+pl(pend.length):''],['join','להצטרף להסעה',jn||'',jn?'להצטרף להסעה, '+jn+(jn===1?' הסעה להצטרפות':' הסעות להצטרפות'):'']],t,'rideTab');
+ if(t==='join'){
+  h+=k?joinBody(u,k):Note('אין ילד משויך לחשבון. מנהל החוג משייך ילדים להורים.','info','info');
+ }else if(!u.drive){
+  h+=Empty('car','אין הסעות שאתם מסיעים','פתיחת הסעה זמינה להורים שמנהל החוג אישר להסיע.',Btn('להצטרף להסעה',{v:'secondary',a:'rideTab',d:{v:'join'},inline:true}));
  }else{
-  var last=0;
+  /* this week = Sunday to Saturday, finished and cancelled rides included. Later = after this Saturday. Earlier weeks are in the profile history. */
+  var wStart=dstr(dayAdd(now(),-now().getDay())),wEnd=weekEnd(),byTime=function(a,b){return rdt(a)-rdt(b)};
+  var wk=mine.filter(function(r){return r.date>=wStart&&r.date<=wEnd}).sort(byTime),fu=mine.filter(function(r){return r.date>wEnd}).sort(byTime),last=0;
+  if(wk.length){h+='<div class="sec-t"><h2 class="t4">השבוע</h2></div>'+wk.map(function(r){return rideCard(r,pend)}).join('')}
   fu.forEach(function(r){var w=weekTitle(r.date,wEnd);if(w.wk!==last){last=w.wk;h+='<div class="sec-t"><h2 class="t4">'+w.t+'</h2>'+(w.r?'<span class="cap mut">'+w.r+'</span>':'')+'</div>'}h+=rideCard(r,pend)});
-  if(!fu.length)h+=Empty('car','אין נסיעות עתידיות','אפשר לפתוח הסעה חדשה בכפתור הפלוס.');
+  if(!wk.length&&!fu.length)h+=Empty('car','אין הסעות שאתם מסיעים','אפשר לפתוח הסעה חדשה בכפתור הפלוס.');
  }
- return Screen({role:role,kicker:'הורה מסיע',title:'ההסעה שלי',bubble:pend.length?'יש '+pend.length+(pend.length===1?' בקשה שממתינה':' בקשות שממתינות')+' לאישור שלך.':up.length?'יש לך '+up.length+(up.length===1?' הסעה קרובה.':' הסעות קרובות.'):'אין הסעות קרובות.',nav:'rides',actions:bell(),body:h});
+ var bub=t==='join'?(k?(jn?'מצאתי הסעות שמתאימות ל'+esc(first(k.name))+'.':'אין עדיין הסעות להצטרפות.'):'אין ילד משויך לחשבון.'):!u.drive?'כאן יופיעו הסעות שאתם מסיעים.':pend.length?'יש '+pend.length+(pend.length===1?' בקשה שממתינה':' בקשות שממתינות')+' לאישור שלך.':up.length?'יש לך '+up.length+(up.length===1?' הסעה קרובה.':' הסעות קרובות.'):'אין הסעות קרובות.';
+ return Screen({role:role,kicker:u.drive?'הורה מסיע':'הורה',title:'ניהול הסעות',bubble:bub,nav:'rides',actions:bell(),body:h});
 }
 function viewDetail(){
  var r=ride(S.view.id),u=me(),kids=approvedKids(r),a=act(r.act),w=windowState(r),pend=pendingFor(u.id).filter(function(p){return p.r.id===r.id}).length,h='';
@@ -860,7 +871,7 @@ function myRidesAnswer(kid,t){
  if(!kid){botSay('אין ילד משויך לחשבון.');return}
  var dir=/מחזיר|חזור|חזרה/.test(t)?'from':/מביא|הלוך/.test(t)?'to':null,self=kind()==='kid';
  var l=kidRides(kid.id).filter(function(r){return r.date>=dstr(now())&&(!dir||r.dir===dir)&&r.status!=='completed'});
- if(!l.length){botSay('אין כרגע הסעת '+(dir?dirName(dir)+' ':'')+'מאושרת '+(self?'עבורך':'ל'+first(kid.name))+'.'+(kind()==='parent'?' אפשר לבקש במסך הבית, בלשונית "השבוע" או "חוגים עתידיים".':''));return}
+ if(!l.length){botSay('אין כרגע הסעת '+(dir?dirName(dir)+' ':'')+'מאושרת '+(self?'עבורך':'ל'+first(kid.name))+'.'+(kind()==='parent'?' אפשר לבקש ב"ניהול הסעות", בלשונית "להצטרף להסעה".':''));return}
  botSay(self?'אלה ההסעות המאושרות שלך:':'אלה ההסעות המאושרות של '+first(kid.name)+':',l.slice(0,3).map(function(r){return {t:'ride',id:r.id}}));
 }
 function chatAsk(t){
@@ -893,7 +904,7 @@ function chatAsk(t){
  if(/מצא|חפש|חיפוש|להצטרף/.test(t)&&/הסעה|נסיעה|הסעות/.test(t)){
   if(!kid){botSay('אין ילד משויך לחשבון.');return}
   var ms=matches(u,kid);
-  if(!ms.length){botSay('לא מצאתי הסעה פנויה שמתאימה. כשתיפתח הסעה חדשה היא תופיע בלשונית "השבוע" או "חוגים עתידיים".');return}
+  if(!ms.length){botSay('לא מצאתי הסעה פנויה שמתאימה. כשתיפתח הסעה חדשה היא תופיע ב"ניהול הסעות", בלשונית "להצטרף להסעה".');return}
   botSay('מצאתי '+ms.length+(ms.length===1?' אפשרות':' אפשרויות')+'. הבחירה שולחת רק בקשה, והמסיע הוא שמאשר.',ms.slice(0,3).map(function(m){var both=!!(sideRide(m.to)&&sideRide(m.from));return {t:'join',act:m.act,date:m.date,ok:both,why:!sideRide(m.to)?'ממתינים להסעת הלוך':'ממתינים להסעת חזור'}}));return;
  }
  if(/פתח|פותח|אני מסיע|נוסע/.test(t)){
@@ -983,7 +994,7 @@ function refreshList(key){
 }
 /* ================= events ================= */
 var H={
- login:function(d){S.chat=newChat();S.role=d.k;S.tab='home';S.homeTab='week';S.cards={};S.futWeeks=8;S.rideTab='week';S.admTab='dash';S.view=null;S.form=null;S.open=null;S.modal=null;render()},
+ login:function(d){S.chat=newChat();S.role=d.k;S.tab='home';S.homeTab='week';S.cards={};S.futWeeks=8;S.rideTab=null;S.admTab='dash';S.view=null;S.form=null;S.open=null;S.modal=null;render()},
  logout:function(){S.chat=newChat();S.role=null;S.view=null;S.form=null;S.modal=null;render()},
  demo:function(){S.modal={t:'demo'};render()},
  chat:function(){S.modal={t:'chat'};HINT=false;try{localStorage.setItem('saferide-v1020-test-hint','1')}catch(e){}render()},
@@ -994,7 +1005,7 @@ var H={
  chatAct:function(d){S.modal=null;openForm('actForm',null);S.form.name=d.name;S.form.days=[d.day];render()},
  theme:function(d){S.theme=d.v;render()},
  motion:function(d){S.motion=d.v;render()},
- resetDemo:function(){S.chat=newChat();D=seed();S.clock='a';S.view=null;S.form=null;S.open=null;S.modal=null;S.tab='home';S.homeTab='week';S.cards={};S.futWeeks=8;S.rideTab='week';S.admTab='dash';render();toast('נתוני הדמה אופסו.')},
+ resetDemo:function(){S.chat=newChat();D=seed();S.clock='a';S.view=null;S.form=null;S.open=null;S.modal=null;S.tab='home';S.homeTab='week';S.cards={};S.futWeeks=8;S.rideTab=null;S.admTab='dash';render();toast('נתוני הדמה אופסו.')},
  tab:function(d){S.tab=d.v;S.view=null;S.form=null;render()},
  back:function(){var wasAnn=S.view&&S.view.name==='ann';S.view=null;S.form=null;S.errs={};S.modal=null;render()},
  homeTab:function(d){S.tab='home';S.homeTab=d.v==='future'?'future':'week';S.view=null;render()},
@@ -1004,8 +1015,8 @@ var H={
   S.cards[d.key]=open;el.setAttribute('aria-expanded',open);el.setAttribute('aria-label',togLabel(d.name,d.date,open));
   if(w)w.classList.toggle('closed',!open);
  },
- rideTab:function(d){S.rideTab=d.v;render()},
- reqsTab:function(d){var r=ride(d.id);S.tab='rides';S.rideTab=r&&r.date>weekEnd()?'future':'week';S.flashRide=d.id;S.view=null;render()},
+ rideTab:function(d){S.tab='rides';S.rideTab=d.v==='join'?'join':'mine';S.view=null;render()},
+ reqsTab:function(d){var r=ride(d.id);S.tab='rides';S.rideTab='mine';S.flashRide=d.id;S.view=null;render()},
  notifs:function(){go({name:'notifs'})},
  openJoin:function(d){startJoin(d.act,d.date)},
  newReq:function(d){startJoin(d.act,d.date)},
@@ -1027,7 +1038,7 @@ var H={
  askFinish:function(d){S.modal={t:'finish',id:d.id};render()},
  doFinish:function(d){var r=ride(d.id);if(r.status!=='completed'){r.status='completed';r.doneAt=now().toISOString();toast('דיווח הסיום נשמר. ההורים עודכנו.')}S.modal=null;render()},
  askCancel:function(d){S.modal={t:'cancel',id:d.id};render()},
- doCancel:function(d){cancelRide(ride(d.id));S.modal=null;S.view=null;S.tab='rides';S.rideTab=ride(d.id).date>weekEnd()?'future':'week';toast('ההסעה בוטלה והמקומות שוחררו.');render()},
+ doCancel:function(d){cancelRide(ride(d.id));S.modal=null;S.view=null;S.tab='rides';S.rideTab='mine';toast('ההסעה בוטלה והמקומות שוחררו.');render()},
  closeModal:function(d,el,ev){if(el.dataset.bg&&ev.target!==el)return;S.modal=null;render()},
  guardArrive:function(d){var r=ride(d.id),k=kidOf(me());if(!k||approvedKids(r).indexOf(k.id)<0)return;if(windowState(r)!=='open'){toast('אפשר לאשר משעת ההסעה ועד סוף היום.');return}r.arr[k.id]=r.arr[k.id]||{};if(!r.arr[k.id].guardian_at)r.arr[k.id].guardian_at=now().toISOString();toast('אישור ההגעה נשמר.');render()},
  kidArrive:function(d){var r=ride(d.id);if(approvedKids(r).indexOf('noam')<0)return;if(windowState(r)!=='open'){toast('אפשר לאשר משעת ההסעה ועד סוף היום.');return}r.arr.noam=r.arr.noam||{};if(!r.arr.noam.child_at)r.arr.noam.child_at=now().toISOString();toast('אישור ההגעה נשמר.');render()},
@@ -1069,7 +1080,7 @@ document.addEventListener('input',function(e){
 });
 document.addEventListener('change',function(e){
  var t=e.target;
- if(t.id==='selRole'){S.chat=newChat();S.modal=null;if(!t.value){S.role=null}else{S.role=t.value;S.tab='home';S.homeTab='week';S.cards={};S.futWeeks=8;S.rideTab='week';S.admTab='dash'}S.view=null;S.form=null;S.open=null;render();return}
+ if(t.id==='selRole'){S.chat=newChat();S.modal=null;if(!t.value){S.role=null}else{S.role=t.value;S.tab='home';S.homeTab='week';S.cards={};S.futWeeks=8;S.rideTab=null;S.admTab='dash'}S.view=null;S.form=null;S.open=null;render();return}
  if(t.id==='selClock'){S.clock=t.value;render();return}
  if(t.dataset.o&&S.open){S.open[t.dataset.o]=t.value;render();return}
  if(t.dataset.f&&S.form){S.form[t.dataset.f]=t.value}
