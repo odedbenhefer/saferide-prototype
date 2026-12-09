@@ -66,7 +66,7 @@ h1,h2,h3,h4,p{margin:0}
 .hide{display:none!important}
 /* shell */
 .app{max-width:430px;margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--ground);position:relative}
-.app.wide{max-width:980px}
+
 @media (min-width:640px){body{background:var(--ground)}.app{box-shadow:0 0 0 1px var(--line),0 12px 40px rgba(30,35,64,.12)}}
 .screen{flex:1;display:flex;flex-direction:column;min-height:0}
 /* colour header */
@@ -289,7 +289,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .opt{display:flex;align-items:center;gap:var(--space-3);width:100%;min-height:64px;padding:var(--space-3);border:1.5px solid var(--action-line);border-radius:var(--r-card);background:var(--card);color:var(--ink);text-align:start;cursor:pointer}
 .opt:active{background:var(--out-bg)}
 .opt .grow{display:flex;flex-direction:column;gap:2px}
-.fab.fixed{position:fixed;left:var(--space-5);bottom:var(--space-6);top:auto;z-index:40}
+.fab.fixed{position:sticky;left:auto;bottom:var(--space-5);top:auto;align-self:flex-end;z-index:40}
 .sec-t.wk{justify-content:flex-start;gap:var(--space-3)}
 /* child filter row in the header: parents with several children (9.12.2026) */
 .kidf{display:flex;flex-wrap:wrap;gap:var(--space-2);margin-top:var(--space-3)}
