@@ -91,7 +91,7 @@ function seed(){
    {id:'q2',parent:'michal',child:'noam',act:'judo',out:'r3',back:'r4',so:'pending',sb:'approved',end:null}
   ],
   ann:[{id:'n1',title:'שינוי בשעת ההסעה',body:'ההסעה של חוג כדורסל תצא 10 דקות מוקדם יותר.',aud:'bb',status:'sent',when:'8.11'}],
-  /* "שיח": the parents' message wall. Plain text only. n = order (higher is newer). */
+  /* "לוח הודעות שיתופי" (talk): the parents' message wall. Plain text only. n = order (higher is newer). */
   talk:[
    {n:1,from:'dana',act:'bb',kid:null,at:'2026-11-08T07:55',text:'שלום לכולם, ביום שני אני יכולה להחזיר מהחוג בכדורסל. יש לי 2 מקומות פנויים.'},
    {n:2,from:'or',act:'bb',kid:'yuval',at:'2026-11-08T08:20',text:'תודה דנה! ליובל כבר סודרה הסעה.'},
@@ -501,7 +501,7 @@ function futureBody(k,fu,wEnd,emptyMsg){
  if(emptyMsg&&!fu.length)h+=Empty('cal','אין חוגים עתידיים כרגע.','מנהל החוג מעדכן את לוח החוגים.');
  fu.forEach(function(s){
   var w=weekTitle(s.date,wEnd);
-  if(w.wk!==last){last=w.wk;h+='<div class="sec-t"><h2 class="t4">'+w.t+'</h2>'+(w.r?'<span class="cap mut">'+w.r+'</span>':'')+'</div>'}
+  if(w.wk!==last){last=w.wk;h+='<div class="sec-t wk"><h2 class="t4">'+w.t+'</h2>'+(w.r?'<span class="cap mut">'+w.r+'</span>':'')+'</div>'}
   h+=HomeCard(s,k,false);
  });
  return h+Btn('הצגת עוד 4 שבועות',{v:'secondary',a:'moreWeeks'});
@@ -513,7 +513,7 @@ function joinBody(u,k){
  if(!l.length)h+=Empty('cal','אין חוגים להצטרפות כרגע.','מנהל החוג מעדכן את לוח החוגים. כשתיפתח הסעה שמתאימה, היא תופיע כאן.');
  return h+futureBody(k,fu,wEnd,false);
 }
-/* "שיח": newest message on top, WhatsApp-style bubbles with full name, time and text. Text only (always escaped, never HTML). */
+/* "לוח הודעות שיתופי" (talk): newest message on top, WhatsApp-style bubbles with full name, time and text. Text only (always escaped, never HTML). */
 var TALK_MAX=500;
 var NAME_CLR=['--action-text','--back-fg','--ok-fg','--accent-text','--out-fg'];
 function nameClr(id){var s=0;for(var i=0;i<id.length;i++)s+=id.charCodeAt(i);return 'var('+NAME_CLR[s%NAME_CLR.length]+')'}
@@ -548,10 +548,10 @@ function sendTalk(){
  S.talkDraft='';S.notifTab='talk';render();
 }
 function viewAdmTalk(){
- return Screen({role:'admin',kicker:'מנהל החוג',title:'כתיבת הודעה',bubble:'ההודעה תופיע בשיח של ההורים בשם מנהל החוג.',back:true,body:talkBody(ADMIN_U)});
+ return Screen({role:'admin',kicker:'מנהל החוג',title:'כתיבת הודעה',bubble:'ההודעה תופיע בלוח ההודעות השיתופי של ההורים, בשם מנהל החוג.',back:true,body:talkBody(ADMIN_U)});
 }
 function viewNotifs(){
- var u=me(),l=notifsFor(u),t=S.notifTab==='talk'?'talk':'alerts',h=Tabs([['alerts','התראות',l.length||'',l.length?'התראות, '+l.length+' חדשות':''],['talk','שיח']],t,'notifTab');
+ var u=me(),l=notifsFor(u),t=S.notifTab==='talk'?'talk':'alerts',h=Tabs([['alerts','התראות',l.length||'',l.length?'התראות, '+l.length+' חדשות':''],['talk','לוח הודעות שיתופי']],t,'notifTab');
  if(t==='talk'){
   h+=talkBody(u);
   return Screen({role:'parent',kicker:'הודעות בין ההורים',title:'התראות',back:true,nav:'notifs',actions:profBtn(),body:h});
@@ -676,7 +676,7 @@ function viewRides(){
   var wStart=dstr(dayAdd(now(),-now().getDay())),wEnd=weekEnd(),byTime=function(a,b){return rdt(a)-rdt(b)};
   var wk=mine.filter(function(r){return r.date>=wStart&&r.date<=wEnd}).sort(byTime),fu=mine.filter(function(r){return r.date>wEnd}).sort(byTime),last=0;
   if(wk.length){h+='<div class="sec-t"><h2 class="t4">השבוע</h2></div>'+wk.map(function(r){return rideCard(r,pend)}).join('')}
-  fu.forEach(function(r){var w=weekTitle(r.date,wEnd);if(w.wk!==last){last=w.wk;h+='<div class="sec-t"><h2 class="t4">'+w.t+'</h2>'+(w.r?'<span class="cap mut">'+w.r+'</span>':'')+'</div>'}h+=rideCard(r,pend)});
+  fu.forEach(function(r){var w=weekTitle(r.date,wEnd);if(w.wk!==last){last=w.wk;h+='<div class="sec-t wk"><h2 class="t4">'+w.t+'</h2>'+(w.r?'<span class="cap mut">'+w.r+'</span>':'')+'</div>'}h+=rideCard(r,pend)});
   if(!wk.length&&!fu.length)h+=Empty('car','אין הסעות שאתם מסיעים','אפשר לפתוח הסעה חדשה בכפתור הפלוס.');
  }
  var bub=t==='join'?(k?(jn?'מצאתי הסעות שמתאימות ל'+esc(first(k.name))+'.':'אין עדיין הסעות להצטרפות.'):'אין ילד משויך לחשבון.'):!u.drive?'כאן יופיעו הסעות שאתם מסיעים.':pend.length?'יש '+pend.length+(pend.length===1?' בקשה שממתינה':' בקשות שממתינות')+' לאישור שלך.':up.length?'יש לך '+up.length+(up.length===1?' הסעה קרובה.':' הסעות קרובות.'):'אין הסעות קרובות.';
@@ -997,7 +997,7 @@ function modalHtml(){
  var m=S.modal;if(!m)return '';
  if(m.t==='chat')return chatModal();
  if(m.t==='plus'){var opt=function(a,i,t,c){return '<button type="button" class="opt"'+da(a)+'><span class="actic">'+ic(i,26)+'</span><span class="grow"><span class="bs">'+t+'</span><span class="cap mut">'+c+'</span></span></button>'};
-  return '<div class="modal" data-a="closeModal" data-bg="1"><div class="dialog" role="dialog" aria-modal="true" aria-label="הוספה"><h2 class="t2">מה תרצו להוסיף?</h2><div class="opts">'+opt('newRide','car','פתיחת הסעה',isAdmin()?'בשם מסיע שתבחרו':'ספרו לרידי מתי ולאן נוסעים')+opt('writeMsg','edit','כתיבת הודעה',isAdmin()?'הודעה בשיח, בשם מנהל החוג':'הודעה בשיח ההורים')+(isAdmin()?opt('annOpen','mega','פרסום התראה','הודעה לכל ההורים או להורי חוג'):'')+'</div>'+Btn('ביטול',{v:'secondary',a:'closeModal'})+'</div></div>'}
+  return '<div class="modal" data-a="closeModal" data-bg="1"><div class="dialog" role="dialog" aria-modal="true" aria-label="הוספה"><h2 class="t2">מה תרצו להוסיף?</h2><div class="opts">'+opt('newRide','car','פתיחת הסעה',isAdmin()?'בשם מסיע שתבחרו':'ספרו לרידי מתי ולאן נוסעים')+opt('writeMsg','edit','כתיבת הודעה',isAdmin()?'פרסום הודעה בלוח ההודעות השיתופי, בשם מנהל החוג':'פרסום הודעה בלוח ההודעות השיתופי')+(isAdmin()?opt('annOpen','mega','פרסום התראה','הודעה לכל ההורים או להורי חוג'):'')+'</div>'+Btn('ביטול',{v:'secondary',a:'closeModal'})+'</div></div>'}
  var wrap=function(i){return '<div class="modal" data-a="closeModal" data-bg="1"><div class="dialog" role="dialog" aria-modal="true">'+i+'</div></div>'};
  if(m.t==='cancel')return wrap('<div class="icbig no">'+ic('x',28)+'</div><h2 class="t2">לבטל את ההסעה?</h2><p class="bsm mut">הביטול ישחרר את המקומות ויבטל גם את האישור הזמני של הילדים בכיוון השני.</p><div class="btns">'+Btn('חזרה',{v:'secondary',a:'closeModal'})+Btn('ביטול ההסעה',{v:'danger',a:'doCancel',d:{id:m.id}})+'</div>');
  if(m.t==='finish')return wrap('<div class="icbig out">'+ic('flag',28)+'</div><h2 class="t2">לסיים את ההסעה?</h2><p class="bsm mut">דיווח הסיום יישמר והורים רלוונטיים יקבלו הודעה. הוא לא מאשר הגעה של ילדים, ואי אפשר לדווח שוב.</p><div class="btns">'+Btn('חזרה',{v:'secondary',a:'closeModal'})+Btn('סיימתי',{a:'doFinish',d:{id:m.id}})+'</div>');
