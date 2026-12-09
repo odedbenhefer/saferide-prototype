@@ -219,7 +219,7 @@ function Screen(o){
 function BottomNav(cur){
  var items=[['home','בית','home'],['rides','ניהול הסעות','car']];
  return '<nav class="nav" aria-label="ניווט ראשי"><div class="in">'+items.map(function(t){return '<button type="button" class="nav-i" '+(cur===t[0]?'aria-current="page"':'')+da('tab',{v:t[0]})+'>'+ic(t[2])+t[1]+'</button>'}).join('')+notifNav(cur)+'</div>'+
-  '<button type="button" class="fab" data-a="newRide" aria-label="פתיחת הסעה חדשה">'+ic('plus')+'</button></nav>';
+  '<button type="button" class="fab" data-a="plus" aria-label="הוספה: פתיחת הסעה או כתיבת הודעה" aria-haspopup="dialog">'+ic('plus')+'</button></nav>';
 }
 /* notifications: last item of the bottom nav (left edge in RTL). Profile: round button at the top-left of the header. */
 function notifNav(cur){var n=notifsFor(me()).length;return '<button type="button" class="nav-i"'+(cur==='notifs'?' aria-current="page"':'')+' data-a="notifs" aria-label="התראות'+(n?', '+n+' חדשות':'')+'">'+ic('bell')+'התראות'+(n?'<span class="badge">'+n+'</span>':'')+'</button>'}
@@ -440,7 +440,7 @@ function HomeCard(s,k,defOpen){
  if(s.state==='empty'){
   return '<article class="card act" data-card="'+esc(s.key)+'"><div class="act-hd"><div class="actic">'+ic(a.icon||'ball',26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+dt+'</div></div></div>'+
    '<p class="bsm mut">אין עדיין הסעות. כשתיפתח הסעה היא תופיע כאן.</p>'+
-   '<div class="btns">'+Btn('להצטרף להסעה',{v:'secondary',a:'openJoin',d:{act:s.act,date:s.date}})+Btn('פתיחת הסעה',{icon:'car',a:'openRideFor',d:{act:s.act,date:s.date}})+'</div></article>';
+   '<div class="btns">'+Btn('פתיחת הסעה',{icon:'car',a:'openRideFor',d:{act:s.act,date:s.date}})+Btn('להצטרף להסעה',{v:'secondary',a:'openJoin',d:{act:s.act,date:s.date}})+'</div></article>';
  }
  var rows,why='',extra='',btn='',chipH='',sum='',st=s.state,q=s.q,kn=esc(first(k.name));
  if(q){
@@ -525,9 +525,11 @@ function talkCtx(m){
  return parts.length?'<div class="bc">'+parts.map(esc).join(' · ')+'</div>':'';
 }
 /* classes the sender can write about: the classes of their child, or all classes for a parent without a child */
+var ADMIN_U={id:'admin',name:'מנהל החוג'};
+function talkUser(){return me()||(isAdmin()?ADMIN_U:null)}
 function talkActs(u){var k=kidOf(u);return k&&k.acts.length?k.acts.filter(function(a){return D.acts[a]}):Object.keys(D.acts)}
 function talkBubble(m,u){
- var p=D.parents[m.from],own=!!u&&m.from===u.id,nm=p?p.name:'משתמש לא ידוע';
+ var p=D.parents[m.from],own=!!u&&m.from===u.id,nm=p?p.name:m.from===ADMIN_U.id?ADMIN_U.name:'משתמש לא ידוע';
  return '<div class="bub '+(own?'own':'oth')+'"><div class="bn" style="color:'+nameClr(String(m.from))+'">'+esc(nm)+'</div>'+talkCtx(m)+'<div class="bt">'+esc(m.text)+'</div><div class="bm">'+hhmm(new Date(m.at))+'</div></div>';
 }
 function talkBody(u){
@@ -538,12 +540,15 @@ function talkBody(u){
  return h;
 }
 function sendTalk(){
- var u=me(),i=document.getElementById('talkIn'),t=String(i?i.value:S.talkDraft).replace(/\r\n?/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,TALK_MAX);
+ var u=talkUser(),i=document.getElementById('talkIn'),t=String(i?i.value:S.talkDraft).replace(/\r\n?/g,'\n').replace(/\n{3,}/g,'\n\n').trim().slice(0,TALK_MAX);
  if(!u)return;
  if(!t){toast('כתבו הודעה לפני השליחה.');return}
  var sa=document.getElementById('talkAct'),acts=talkActs(u),a=sa&&acts.indexOf(sa.value)>=0?sa.value:(acts.indexOf(S.talkAct)>=0?S.talkAct:acts[0]),k=kidOf(u);
  D.seq++;var d=new Date(now().getTime()+(Date.now()-T0));D.talk.push({n:D.seq,from:u.id,at:dstr(d)+'T'+hhmm(d),act:a,kid:k?k.id:null,text:t});
  S.talkDraft='';S.notifTab='talk';render();
+}
+function viewAdmTalk(){
+ return Screen({role:'admin',kicker:'מנהל החוג',title:'כתיבת הודעה',bubble:'ההודעה תופיע בשיח של ההורים בשם מנהל החוג.',back:true,body:talkBody(ADMIN_U)});
 }
 function viewNotifs(){
  var u=me(),l=notifsFor(u),t=S.notifTab==='talk'?'talk':'alerts',h=Tabs([['alerts','התראות',l.length||'',l.length?'התראות, '+l.length+' חדשות':''],['talk','שיח']],t,'notifTab');
@@ -582,7 +587,7 @@ function viewJoin(){
  });
  h+=Note('אישור בכיוון אחד הוא זמני. הילד מסודר רק כששני הכיוונים מאושרים, וכל מסיע מאשר את הכיוון שלו.','info','info');
  h+=ready?Btn('שליחת בקשה · הלוך + חזור',{icon:'send',a:'sendJoin'}):Btn('בחרו הסעת הלוך והסעת חזור',{dis:true});
- return Screen({role:'parent',kicker:'בקשת הצטרפות',title:esc(a.full),bubble:wd(j.date)+' · '+esc(first(kid.name)),back:true,nav:'rides',body:'<article class="card act">'+h+'</article>'});
+ return Screen({role:'parent',kicker:'בקשת הצטרפות',title:esc(a.full),bubble:wd(j.date)+' · '+esc(first(kid.name)),back:true,nav:'rides',actions:profBtn(),body:'<article class="card act">'+h+'</article>'});
 }
 function sendJoin(){
  var j=S.view.j,u=me(),o=ride(j.out),b=ride(j.back);
@@ -596,9 +601,11 @@ function sendJoin(){
  S.view=null;S.tab='home';S.homeTab=sd<=weekEnd()?'week':'future';S.cards[j.act+'|'+sd]=true;S.flash=j.act+'|'+sd;render();toast('הבקשה נשלחה. רידי לא שומר בלי אישור המסיעים.');
 }
 /* ================= driver: open a ride (FAB) ================= */
-function initOpen(){var k=kidOf(me());return {act:k&&k.acts[0]||Object.keys(D.acts)[0],dir:'to',date:'',time:'',area:k?k.area:AREAS[0],seats:4,text:'',found:[],said:''}}
+function drivers(){return Object.keys(D.parents).map(function(k){return D.parents[k]}).filter(function(p){return p.drive})}
+function ownerOf(o){return isAdmin()?(D.parents[o.driver]||drivers()[0]):me()}
+function initOpen(){var dr=isAdmin()?drivers()[0]:null,k=kidOf(dr||me());return {driver:dr?dr.id:'',act:k&&k.acts[0]||Object.keys(D.acts)[0],dir:'to',date:'',time:'',area:k?k.area:AREAS[0],seats:4,text:'',found:[],said:''}}
 function openErrs(o){
- var k=kidOf(me()),kin=k&&k.acts.indexOf(o.act)>=0?k:null,e=[];
+ var k=kidOf(ownerOf(o)),kin=k&&k.acts.indexOf(o.act)>=0?k:null,e=[];
  if(!o.act)e.push('חסר: חוג');if(!o.dir)e.push('חסר: כיוון');if(!o.date)e.push('חסר: תאריך');if(!o.time)e.push('חסר: שעה');if(!o.area)e.push('חסר: אזור');
  if(kin&&o.seats<2)e.push('נדרשים לפחות שני מקומות ברכב כשהילד שלך נוסע.');
  if(o.date&&o.time&&new Date(o.date+'T'+o.time)<=now())e.push('מועד ההסעה כבר עבר.');
@@ -609,11 +616,12 @@ function foundVal(o,f){
  return f==='act'?act(o.act).full:f==='dir'?DirChip(o.dir,true):f==='date'?wd(o.date):f==='time'?o.time:f==='area'?o.area:o.seats;
 }
 function viewNewRide(){
- var o=S.open,u=me(),k=kidOf(u),kin=k&&k.acts.indexOf(o.act)>=0?k:null,e=openErrs(o),h='';
+ var o=S.open,u=ownerOf(o),adm=isAdmin(),k=kidOf(u),kin=k&&k.acts.indexOf(o.act)>=0?k:null,e=openErrs(o),h='';
  if(!u.drive){
   h=Note('פתיחת הסעה זמינה להורים שמנהל החוג אישר להסיע. המנהל מאמת רישיון וביטוח לפני האישור.','no','shield')+Btn('חזרה',{v:'secondary',a:'back'});
-  return Screen({role:'driver',kicker:'פתיחת הסעה',title:'עוד לא מורשים להסיע',back:true,nav:'rides',body:h});
+  return Screen({role:'driver',kicker:'עוד לא מורשים להסיע',title:'פתיחת הסעה',back:true,nav:'rides',actions:profBtn(),body:h});
  }
+ if(adm)h+='<div class="card"><div class="field"><label for="od">'+ic('car')+'המסיע <span class="req">*</span></label><select id="od" class="in" data-o="driver">'+drivers().map(function(p){return '<option value="'+p.id+'" '+(u.id===p.id?'selected':'')+'>'+esc(p.name)+'</option>'}).join('')+'</select></div><p class="cap mut">מנהל החוג פותח את ההסעה בשם המסיע שנבחר.</p></div>';
  h+='<div class="card"><div class="field"><label for="ft">'+ic('sparkle')+'ספרו לרידי על ההסעה</label><textarea id="ft" class="in" data-ot="1" placeholder="למשל: ביום שני ב-16:30 אל החוג בכדורסל, 3 מקומות">'+esc(o.text)+'</textarea></div>'+Btn('פענוח הטקסט',{v:'secondary',icon:'sparkle',a:'decode'})+'</div>';
  if(o.found.length)h+='<div class="card"><h3 class="t4">מה רידי הבין</h3><div>'+o.found.map(function(f){return '<div class="kv"><span>'+FOUND[f]+'</span><span>'+foundVal(o,f)+'</span></div>'}).join('')+'</div></div>';
  h+='<div class="card">'+
@@ -626,10 +634,10 @@ function viewNewRide(){
  h+=Note('רידי לא שומר בלי אישור שלך.','info');
  if(e.length)h+='<p class="why-dis">כדי להמשיך: '+e.map(function(x){return esc(x.replace('חסר: ','חסר '))}).join(' · ')+'</p>';
  h+=Btn('אישור ופתיחת ההסעה',{icon:'car',a:'saveRide',dis:!!e.length});
- return Screen({role:'driver',kicker:'פתיחת הסעה',title:'ספרו לרידי',bubble:esc(o.said||'כתבו בחופשיות או מלאו את הפרטים למטה.'),mascot:72,look:'right',back:true,nav:'rides',body:h});
+ return Screen({role:adm?'admin':'driver',kicker:adm?'מנהל החוג':'הורה מסיע',title:'פתיחת הסעה',bubble:esc(o.said||'כתבו בחופשיות או מלאו את הפרטים למטה.'),mascot:72,look:'right',back:true,nav:adm?'':'rides',actions:adm?'':profBtn(),body:h});
 }
 function createRide(f){
- var u=me(),kid=kidOf(u),kin=kid&&kid.acts.indexOf(f.act)>=0?kid:null;
+ var u=ownerOf(f),kid=kidOf(u),kin=kid&&kid.acts.indexOf(f.act)>=0?kid:null;
  D.seq++;
  var r={id:'r'+D.seq,dir:f.dir,act:f.act,date:f.date,time:f.time,driver:u.id,area:f.area,total:f.seats,free:f.seats-(kin?1:0),dchild:kin?kin.id:null,status:(f.seats-(kin?1:0))>0?'open':'full',arr:{}};
  D.rides.push(r);return r;
@@ -689,7 +697,7 @@ function viewDetail(){
  if(pend)h+=Btn('בקשות ממתינות להסעה ('+pend+')',{v:'secondary',a:'reqsTab',d:{id:r.id}});
  h+='<div class="card">'+[['חוג',a.full],['מסיע/ה',D.parents[r.driver].name],['מועד',wd(r.date)+' · '+r.time]].map(function(x){return '<div class="kv"><span>'+x[0]+'</span><span>'+esc(x[1])+'</span></div>'}).join('')+'<div class="row wrap g2" style="padding-top:8px">'+StatusChip('verified','רישיון מאומת')+StatusChip('verified','ביטוח מאומת')+'</div></div>';
  if(r.status==='open'||r.status==='full')h+=Btn('ביטול ההסעה',{v:'danger',sm:true,icon:'trash',a:'askCancel',d:{id:r.id}});
- return Screen({role:'driver',kicker:wd(r.date)+' · '+r.time,title:esc(a.full),bubble:DIR[r.dir].n+', '+DIR[r.dir].long,back:true,nav:'rides',body:h});
+ return Screen({role:'driver',kicker:wd(r.date)+' · '+r.time,title:esc(a.full),bubble:DIR[r.dir].n+', '+DIR[r.dir].long,back:true,nav:'rides',actions:profBtn(),body:h});
 }
 /* ================= parent: profile ================= */
 function viewProfile(){
@@ -792,6 +800,8 @@ function viewAdmin(){
   h+=searchBox(t,cfg[0])+'<div id="listbox" class="stack">'+cfg[3]()+'</div>'+Btn(cfg[1],{icon:'plus',a:'admOpen',d:{v:cfg[2],id:''}});
  }
  var bub=s.wait?s.wait+(s.wait===1?' הורה ממתין':' הורים ממתינים')+' לאימות שלך.':'כל ההורים מאומתים.';
+
+ h+='<button type="button" class="fab fixed" data-a="plus" aria-label="הוספה: פתיחת הסעה, כתיבת הודעה או פרסום התראה" aria-haspopup="dialog">'+ic('plus')+'</button>';
  return Screen({role:'admin',kicker:'מנהל החוג',title:{dash:'סקירה',parents:'הורים',kids:'ילדים',acts:'חוגים'}[t],bubble:bub,
   actions:'<button type="button" class="circ" data-a="annOpen" aria-label="הודעות לחוג">'+ic('mega',22)+'</button><button type="button" class="circ" data-a="logout" aria-label="החלפת משתמש">'+ic('user',22)+'</button>',body:h});
 }
@@ -986,6 +996,8 @@ function chatModal(){
 function modalHtml(){
  var m=S.modal;if(!m)return '';
  if(m.t==='chat')return chatModal();
+ if(m.t==='plus'){var opt=function(a,i,t,c){return '<button type="button" class="opt"'+da(a)+'><span class="actic">'+ic(i,26)+'</span><span class="grow"><span class="bs">'+t+'</span><span class="cap mut">'+c+'</span></span></button>'};
+  return '<div class="modal" data-a="closeModal" data-bg="1"><div class="dialog" role="dialog" aria-modal="true" aria-label="הוספה"><h2 class="t2">מה תרצו להוסיף?</h2><div class="opts">'+opt('newRide','car','פתיחת הסעה',isAdmin()?'בשם מסיע שתבחרו':'ספרו לרידי מתי ולאן נוסעים')+opt('writeMsg','edit','כתיבת הודעה',isAdmin()?'הודעה בשיח, בשם מנהל החוג':'הודעה בשיח ההורים')+(isAdmin()?opt('annOpen','mega','פרסום התראה','הודעה לכל ההורים או להורי חוג'):'')+'</div>'+Btn('ביטול',{v:'secondary',a:'closeModal'})+'</div></div>'}
  var wrap=function(i){return '<div class="modal" data-a="closeModal" data-bg="1"><div class="dialog" role="dialog" aria-modal="true">'+i+'</div></div>'};
  if(m.t==='cancel')return wrap('<div class="icbig no">'+ic('x',28)+'</div><h2 class="t2">לבטל את ההסעה?</h2><p class="bsm mut">הביטול ישחרר את המקומות ויבטל גם את האישור הזמני של הילדים בכיוון השני.</p><div class="btns">'+Btn('חזרה',{v:'secondary',a:'closeModal'})+Btn('ביטול ההסעה',{v:'danger',a:'doCancel',d:{id:m.id}})+'</div>');
  if(m.t==='finish')return wrap('<div class="icbig out">'+ic('flag',28)+'</div><h2 class="t2">לסיים את ההסעה?</h2><p class="bsm mut">דיווח הסיום יישמר והורים רלוונטיים יקבלו הודעה. הוא לא מאשר הגעה של ילדים, ואי אפשר לדווח שוב.</p><div class="btns">'+Btn('חזרה',{v:'secondary',a:'closeModal'})+Btn('סיימתי',{a:'doFinish',d:{id:m.id}})+'</div>');
@@ -1005,7 +1017,7 @@ function modalHtml(){
 function viewRouter(){
  var v=S.view;
  switch(v.name){
-  case 'join':return viewJoin();case 'detail':return viewDetail();case 'new':return viewNewRide();case 'notifs':return viewNotifs();
+  case 'join':return viewJoin();case 'detail':return viewDetail();case 'new':return viewNewRide();case 'notifs':return viewNotifs();case 'admTalk':return viewAdmTalk();
   case 'ann':return viewAnn();case 'parentForm':return viewParentForm();case 'kidForm':return viewKidForm();case 'actForm':return viewActForm();
  }
  return '';
@@ -1033,6 +1045,7 @@ function render(){
   var fc=root.querySelector('[data-card="'+S.flash.replace(/"/g,'')+'"]');S.flash=null;
   if(fc){fc.scrollIntoView({block:'center'});fc.classList.add('flash');setTimeout(function(){fc.classList.remove('flash')},2000)}
  }
+ if(S.focusTalk){S.focusTalk=false;var ti=document.getElementById('talkIn');if(ti){ti.scrollIntoView({block:'center'});ti.focus()}}
  if(S.modal&&S.modal.t==='chat'){var mb=document.getElementById('msgs');if(mb)mb.scrollTop=mb.scrollHeight;if(S.focusChat){var ci=document.getElementById('chatIn');if(ci)ci.focus();S.focusChat=false}}
  save();
 }
@@ -1073,7 +1086,9 @@ var H={
  newReq:function(d){startJoin(d.act,d.date)},
  pick:function(d){S.view.j[d.k]=d.id;render()},
  sendJoin:function(){sendJoin()},
- newRide:function(){if(S.view&&S.view.name==='new')return;S.open=initOpen();go({name:'new'})},
+ plus:function(){S.modal={t:'plus'};render()},
+ writeMsg:function(){S.modal=null;S.notifTab='talk';S.focusTalk=true;if(isAdmin()){S.view={name:'admTalk'};S.errs={};render()}else go({name:'notifs'})},
+ newRide:function(){if(S.view&&S.view.name==='new'){S.modal=null;render();return}S.open=initOpen();go({name:'new'})},
  openRideFor:function(d){S.open=initOpen();if(D.acts[d.act])S.open.act=d.act;S.open.date=d.date;go({name:'new'})},
  oDir:function(d){S.open.dir=d.v;render()},
  seat:function(d){S.open.seats=Math.max(1,Math.min(8,S.open.seats+(+d.d)));render()},
@@ -1084,7 +1099,7 @@ var H={
   else{var e=openErrs(o);o.said=e.length?'הבנתי חלק מהפרטים. '+(/^חסר: /.test(e[0])?'חסר לי '+e[0].replace('חסר: ','')+'.':e[0]):'הבנתי. בדקו את הפרטים ואשרו.'}
   render();
  },
- saveRide:function(){var o=S.open;if(openErrs(o).length)return;var r=createRide(o);S.view={name:'detail',id:r.id};S.open=null;S.tab='rides';toast('ההסעה נפתחה ומופיעה בחיפוש של הורים אחרים.');render()},
+ saveRide:function(){var o=S.open;if(openErrs(o).length)return;var r=createRide(o);S.open=null;if(isAdmin()){S.view=null;toast('ההסעה נפתחה בשם '+D.parents[r.driver].name+'.')}else{S.view={name:'detail',id:r.id};S.tab='rides';toast('ההסעה נפתחה ומופיעה בחיפוש של הורים אחרים.')}render()},
  rideDetail:function(d){go({name:'detail',id:d.id})},
  decide:function(d){decide(d.q,d.d,d.ok==='1');render()},
  askFinish:function(d){S.modal={t:'finish',id:d.id};render()},
