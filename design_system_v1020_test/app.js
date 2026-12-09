@@ -229,13 +229,14 @@ function RidiSay(size){
 }
 function Screen(o){
  var size=o.mascot===undefined?72:o.mascot;
+ /* the white info bubble is only for the child user; parents and the manager get Ridi's small intro bubble only */
  if(!o.bubble)o.bubble='צריכים עזרה? אפשר לשאול אותי.';
  var h='<div class="screen" data-role="'+o.role+'"><header class="hd '+o.role+' m'+size+' sayon'+'">'+
   '<div class="hd-top">'+(o.back?'<button type="button" class="circ" data-a="'+(o.back===true?'back':o.back)+'" aria-label="חזרה">'+ic('fwd',24)+'</button>':'<span class="sp"></span>')+
   '<button type="button" class="demo" data-a="demo">'+ic('sliders',16)+'מצב הדגמה</button>'+
   '<span class="acts">'+(o.actions||'<span class="sp"></span>')+'</span></div>'+
   (o.kicker?'<div class="kick">'+o.kicker+'</div>':'')+'<h1 class="t1">'+o.title+'</h1>'+(o.chips||'')+
-  (o.bubble?'<div class="bubble">'+o.bubble+'</div>':'')+
+  (o.bubble&&o.role==='child'?'<div class="bubble">'+o.bubble+'</div>':'')+
   RidiBtn(size,o.look)+RidiSay(size)+'</header>'+
   '<main class="sheet'+(o.nav?' hasnav':'')+'"><div class="stack">'+o.body+'</div></main>';
  if(o.nav) h+=BottomNav(o.nav);
@@ -588,7 +589,7 @@ function sendTalk(){
  S.talkDraft='';S.notifTab='talk';render();
 }
 function viewAdmTalk(){
- return Screen({role:'admin',kicker:'מנהל החוג',title:'כתיבת הודעה',bubble:'ההודעה תופיע בלוח ההודעות השיתופי של ההורים, בשם מנהל החוג.',back:true,body:talkBody(ADMIN_U)});
+ return Screen({role:'admin',kicker:'מנהל החוג',title:'כתיבת הודעה',back:true,body:Note('ההודעה תופיע בלוח ההודעות השיתופי של ההורים, בשם מנהל החוג.','info')+talkBody(ADMIN_U)});
 }
 function viewNotifs(){
  var u=me(),l=notifsFor(u),t=S.notifTab==='talk'?'talk':'alerts',h=Tabs([['alerts','התראות',l.length||'',l.length?'התראות, '+l.length+' חדשות':''],['talk','לוח הודעות שיתופי']],t,'notifTab');
@@ -663,6 +664,7 @@ function viewNewRide(){
  }
  if(adm)h+='<div class="card"><div class="field"><label for="od">'+ic('car')+'המסיע <span class="req">*</span></label><select id="od" class="in" data-o="driver">'+drivers().map(function(p){return '<option value="'+p.id+'" '+(u.id===p.id?'selected':'')+'>'+esc(p.name)+'</option>'}).join('')+'</select></div><p class="cap mut">מנהל החוג פותח את ההסעה בשם המסיע שנבחר.</p></div>';
  h+='<div class="card"><div class="field"><label for="ft">'+ic('sparkle')+'ספרו לרידי על ההסעה</label><textarea id="ft" class="in" data-ot="1" placeholder="למשל: ביום שני ב-16:30 אל החוג בכדורסל, 3 מקומות">'+esc(o.text)+'</textarea></div>'+Btn('פענוח הטקסט',{v:'secondary',icon:'sparkle',a:'decode'})+'</div>';
+ if(o.said)h+=Note(esc(o.said),'info','sparkle');
  if(o.found.length)h+='<div class="card"><h3 class="t4">מה רידי הבין</h3><div>'+o.found.map(function(f){return '<div class="kv"><span>'+FOUND[f]+'</span><span>'+foundVal(o,f)+'</span></div>'}).join('')+'</div></div>';
  h+='<div class="card">'+
   '<div class="field"><label for="o1">'+ic('ball')+'חוג <span class="req">*</span></label><select id="o1" class="in" data-o="act">'+Object.keys(D.acts).map(function(a){return '<option value="'+a+'" '+(o.act===a?'selected':'')+'>'+esc(act(a).full)+'</option>'}).join('')+'</select></div>'+
