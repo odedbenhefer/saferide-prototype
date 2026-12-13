@@ -46,7 +46,17 @@ function ic(n,s,w){return '<svg class="ic" viewBox="0 0 24 24" fill="none" strok
 /* ================= static data ================= */
 var DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 var AREAS=['רמת אביב','רמת גן','תל אביב מרכז','פלורנטין','נווה צדק'];
-var CLOCKS=[
+/* "live" version: open index.html?live=1. The same demo, but the basketball rides are dated TODAY and the judo rides TOMORROW (real dates from the device clock), so a driver can try "התחלת הסעה" on a real day. Separate localStorage key, so it never mixes with the normal demo. */
+var LIVE=/[?&]live=1(&|$)/.test(location.search);
+var LD=(function(){var t=new Date(),d0=dstr(t),d1=dstr(dayAdd(t,1)),d2=dstr(dayAdd(t,2)),y=dstr(dayAdd(t,-1));
+ return {d0:d0,d1:d1,d2:d2,y:y,w0:DAYS[t.getDay()],w1:DAYS[dayAdd(t,1).getDay()],w2:DAYS[dayAdd(t,2).getDay()]}})();
+var CLOCKS=LIVE?[
+ {k:'a',label:'היום '+fd(LD.d0)+' · בוקר, לפני ההסעות',iso:LD.d0+'T08:00'},
+ {k:'b',label:'היום · 17:12, אחרי ההלוך',iso:LD.d0+'T17:12'},
+ {k:'c',label:'היום · 18:45, אחרי החזור',iso:LD.d0+'T18:45'},
+ {k:'d',label:'מחר '+fd(LD.d1)+' · בוקר',iso:LD.d1+'T09:00'},
+ {k:'e',label:"מחר · 18:30, אחרי ג'ודו",iso:LD.d1+'T18:30'}
+]:[
  {k:'a',label:'8.11 · לפני ההסעות',iso:'2026-11-08T10:00'},
  {k:'b',label:'9.11 · 17:12, אחרי ההלוך',iso:'2026-11-09T17:12'},
  {k:'c',label:'9.11 · 18:45, אחרי החזור',iso:'2026-11-09T18:45'},
@@ -72,6 +82,15 @@ function seedAccounts(){
  ];
 }
 function seed(){
+ var o=seed0();if(!LIVE)return o;
+ var dt={r1:LD.d0,r2:LD.d0,r3:LD.d1,r4:LD.d1};
+ o.rides.forEach(function(r){r.date=dt[r.id]});
+ o.acts.bb.days=[LD.w0];o.acts.judo.days=[LD.w1];o.acts.art.days=[LD.w2];
+ o.ann.forEach(function(a){a.when=fd(LD.y)});
+ o.talk.forEach(function(m){m.at=LD.y+m.at.slice(10);m.text=m.text.replace('ביום שני','ביום '+LD.w0).replace('ביום רביעי','ביום '+LD.w1)});
+ return o;
+}
+function seed0(){
  return {
   acts:{
    bb:{id:'bb',name:'כדורסל',full:'חוג כדורסל',place:'אולם הספורט, רמת אביב',addr:'רחוב הספורט 1',city:'תל אביב-יפו',days:['שני'],start:'17:00',end:'18:30',icon:'ball'},
@@ -120,7 +139,7 @@ function seed(){
  };
 }
 /* ================= state + persistence ================= */
-var KEY='saferide-v1020-test-d3';
+var KEY='saferide-v1020-test-d3'+(LIVE?'-live':'');
 function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.D&&j.D.rides)return j}catch(e){}return null}
 var saved=load();
 var D=saved?saved.D:seed();
@@ -1376,7 +1395,7 @@ function modalHtml(){
    '<div class="field"><label for="selClock">'+ic('clock')+'שעון ההדגמה</label><select id="selClock" class="in">'+CLOCKS.map(function(c){return '<option value="'+c.k+'" '+(S.clock===c.k?'selected':'')+'>'+c.label+'</option>'}).join('')+'</select></div>'+
    '<div class="field"><span class="lbl2">מראה</span><div class="seg">'+th.map(function(t){return '<button type="button" aria-pressed="'+(S.theme===t[0])+'"'+da('theme',{v:t[0]})+'>'+t[1]+'</button>'}).join('')+'</div></div>'+
    '<div class="field"><span class="lbl2">'+ic('sparkle')+'תנועה של רידי</span><div class="seg"><button type="button" aria-pressed="'+(S.motion==='auto')+'"'+da('motion',{v:'auto'})+'>לפי המכשיר</button><button type="button" aria-pressed="'+(S.motion==='on')+'"'+da('motion',{v:'on'})+'>תמיד</button></div><p class="cap mut">'+(reducedMotion()?'המכשיר שלך מבקש להפחית תנועה, ולכן ב"לפי המכשיר" רידי לא זז. בחר "תמיד" כדי לראות אותו מתנדנד.':'המכשיר לא מבקש להפחית תנועה, אז רידי אמור לזוז כל 2 שניות.')+'</p></div>'+
-   Btn('איפוס נתוני הדמה',{v:'danger',sm:true,a:'resetDemo'})+Btn('סגירה',{a:'closeModal'})+'<p class="cap mut" style="text-align:center">גרסה 1020.10 · גרסת בדיקה · רידי: תנועה לפי המכשיר או תמיד</p>');
+   Btn('איפוס נתוני הדמה',{v:'danger',sm:true,a:'resetDemo'})+Btn('סגירה',{a:'closeModal'})+'<p class="cap mut" style="text-align:center">גרסה 1020.10 · גרסת בדיקה'+(LIVE?' · מצב היום ומחר':'')+' · רידי: תנועה לפי המכשיר או תמיד</p>');
  }
  return '';
 }
