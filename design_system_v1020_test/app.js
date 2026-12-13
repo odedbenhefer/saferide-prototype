@@ -217,11 +217,11 @@ function RideRow(r,o){
  if(!r) return '<div class="rrow empty"><span class="av empty" style="width:40px;height:40px" aria-hidden="true">'+ic('minus',18)+'</span><div class="grow"><div class="bsm mut">אין עדיין הסעת '+x.n+' · אפשר לבקש רק כשיש את שני הכיוונים</div></div>'+DirChip(dir,o.long)+'</div>';
  var d=D.parents[r.driver],tag=o.btn?'button':'div',lg=!!o.long;
  return '<'+tag+(o.btn?' type="button" class="rrow '+x.k+(o.sel?' sel':'')+'"'+o.btn:' class="rrow '+x.k+'"')+'>'+Avatar(d.name,dir==='to'?'sky':'peach',40,d.name)+
-  '<div class="meta grow"><span class="bs">'+esc(d.name)+'</span><span class="cap mut">'+(o.noSeats?r.time:metaOf(r))+'</span>'+((lg||o.sub)?'<div class="sub">'+(lg?DirChip(dir,true):'')+(o.sub||'')+'</div>':'')+'</div>'+(lg?'':DirChip(dir))+'</'+tag+'>';
+  '<div class="meta grow"><span class="bs">'+esc(d.name)+'</span><span class="cap mut">'+(o.noSeats?r.time:metaOf(r))+'</span>'+((lg||o.sub)?'<div class="sub">'+(lg?DirChip(dir,true):'')+(o.sub||'')+'</div>':'')+(o.addr||'')+'</div>'+(lg?'':DirChip(dir))+'</'+tag+'>';
 }
 function ActivityCard(o){
  var a=act(o.act);
- return '<article class="card act"><div class="act-hd"><div class="actic">'+ic(a.icon||'ball',26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+wd(o.date)+'</div></div>'+(o.chip||'')+'</div>'+
+ return '<article class="card act"><div class="act-hd"><div class="actic">'+ic(a.icon||'ball',26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+wd(o.date)+'</div></div>'+(o.chip||'')+'</div>'+AddrLine('כתובת החוג',a)+
   (o.why?Why(o.why):'')+'<div class="rows">'+o.rows.join('')+'</div>'+(o.extra||'')+(o.btn||'')+'</article>';
 }
 function Tabs(items,cur,key){
@@ -395,6 +395,10 @@ function matches(u,kid){
 }
 function sideRide(s){return s.locked||s.cands[0]||null}
 function areaIn(a){return 'ב'+a}
+function addrOf(x){return x?((x.addr||'')+(x.addr&&x.city?', ':'')+(x.city||'')):''}
+function AddrLine(label,x){var t=typeof x==='string'?x:addrOf(x);return t?'<div class="cap mut addr">'+ic('pin',14)+'<span>'+esc(label+': '+t)+'</span></div>':''}
+function PhoneLine(label,num){return num?'<div class="cap mut addr">'+ic('phone',14)+'<span>'+esc(label)+': <bdi dir="ltr">'+esc(num)+'</bdi></span></div>':''}
+function drvAddr(r,ok){var u=me();return ok&&kind()==='parent'&&r&&u&&r.driver!==u.id?AddrLine('כתובת המסיע',D.parents[r.driver]):''}
 function whyMatch(m){
  var o=sideRide(m.to),b=sideRide(m.from);
  if(o&&b){
@@ -492,13 +496,13 @@ function HomeCard(s,k,defOpen){
  var rows,why='',extra='',btn='',chipH='',sum='',st=s.state,q=s.q,kn=esc(first(k.name));
  if(q){
   var o=ride(q.out),b=ride(q.back),sc=function(v){return StatusChip(v==='approved'?'approved':v==='rejected'?'rejected':'pending')};
-  rows=[RideRow(o,{sub:sc(q.so)}),RideRow(b,{sub:sc(q.sb)})];
+  rows=[RideRow(o,{sub:sc(q.so),addr:drvAddr(o,q.so==='approved')}),RideRow(b,{sub:sc(q.sb),addr:drvAddr(b,q.sb==='approved')})];
   chipH=StatusChip(st==='settled'?'approved':st,null,true);
   if(st==='settled'){extra=Note(kn+' מסודר בשני הכיוונים.','ok');sum='הלוך: '+esc(D.parents[o.driver].name)+' · חזור: '+esc(D.parents[b.driver].name)}
   else if(st==='pending'){extra=Note('אישור בכיוון אחד הוא זמני. הילד מסודר רק כששני הכיוונים מאושרים.','info');sum='הבקשה ממתינה לאישור'}
   else{extra=Note(endText(q),'no');sum='הבקשה נדחתה';btn=Btn('שליחת בקשה חדשה',{v:'secondary',a:'newReq',d:{act:s.act,date:s.date,kid:s.kid}})}
  }else if(st==='settled'){
-  rows=[RideRow(s.own.to,{}),RideRow(s.own.from,{})];chipH=StatusChip('approved',null,true);
+  rows=[RideRow(s.own.to,{addr:drvAddr(s.own.to,true)}),RideRow(s.own.from,{addr:drvAddr(s.own.from,true)})];chipH=StatusChip('approved',null,true);
   extra=Note(kn+' מסודר בשני הכיוונים.','ok');sum='הלוך: '+esc(D.parents[s.own.to.driver].name)+' · חזור: '+esc(D.parents[s.own.from.driver].name);
  }else{
   var mm=s.m||{act:s.act,date:s.date,to:{locked:s.own.to,cands:[]},from:{locked:s.own.from,cands:[]}};
@@ -514,7 +518,7 @@ function HomeCard(s,k,defOpen){
  return '<article class="card act" data-card="'+esc(s.key)+'">'+
   '<button type="button" class="act-hd tog" aria-expanded="'+open+'" aria-controls="'+id+'" aria-label="'+esc(togLabel(a.full,sub.replace(/&[a-z]+;/g,''),open))+'"'+da('toggleCard',{key:s.key,name:a.full,date:dt})+'>'+
   '<div class="actic">'+ic(a.icon||'ball',26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+sub+'</div><div class="bsm mut sum">'+sum+'</div></div>'+chipH+'<span class="chev">'+ic('down',22)+'</span></button>'+
-  '<div class="cwrap'+(open?'':' closed')+'" id="'+id+'"><div class="cin"><div class="cbd">'+(why?Why(why):'')+'<div class="rows">'+rows.join('')+'</div>'+extra+btn+'</div></div></div></article>';
+  '<div class="cwrap'+(open?'':' closed')+'" id="'+id+'"><div class="cin"><div class="cbd">'+AddrLine('כתובת החוג',a)+(why?Why(why):'')+'<div class="rows">'+rows.join('')+'</div>'+extra+btn+'</div></div></div></article>';
 }
 function weekTitle(date,wEnd){
  var wk=Math.ceil(dayDiff(date,wEnd)/7),st=fd(dstr(dayAdd(new Date(wEnd+'T12:00'),7*(wk-1)+1))),en=fd(dstr(dayAdd(new Date(wEnd+'T12:00'),7*wk))),rg=st+' עד '+en;
@@ -628,7 +632,7 @@ function startJoin(actId,date,kidId){
 function viewJoin(){
  var j=S.view.j,u=me(),kid=D.kids[j.kid],a=act(j.act),ready=true,h='';
  /* everything about this class lives in one white card */
- h+='<div class="act-hd"><div class="actic">'+ic(a.icon,26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+wd(j.date)+'</div></div></div><div class="row g2">'+Avatar(kid.name,'blush',36,kid.name)+'<span class="bs">'+esc(kid.name)+'</span></div>';
+ h+='<div class="act-hd"><div class="actic">'+ic(a.icon,26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+wd(j.date)+'</div></div></div><div class="row g2">'+Avatar(kid.name,'blush',36,kid.name)+'<span class="bs">'+esc(kid.name)+'</span></div>'+AddrLine('כתובת החוג',a);
  ['to','from'].forEach(function(dir){
   var key=dir==='to'?'out':'back',st=dirOpts(u,kid,j.act,j.date,dir),dh='<div class="sec-t"><h2 class="t4">'+DirChip(dir,true)+'</h2></div>';
   if(st.locked){j[key]=st.locked.id;h+='<div class="rows">'+dh+RideRow(st.locked,{sub:chip('ok','check','הילד כבר בהסעה שלך')})+'</div>';return}
@@ -749,24 +753,24 @@ function viewDetail(){
  }
  h+='<div class="card"><div class="sec-t"><h3 class="t4">אישורי הגעה ('+kids.length+')</h3>'+(kids.length&&kids.every(function(k){return arrInfo(r,k)})?chip('ok','check','כל האישורים התקבלו'):'')+'</div>';
  if(!kids.length)h+='<p class="bsm mut">עדיין אין ילדים מאושרים בהסעה.</p>';
- kids.forEach(function(id){var k=D.kids[id];h+='<div class="rrow" style="background:var(--sheet)">'+Avatar(k.name,'blush',40,k.name)+'<div class="meta grow"><span class="bs">'+esc(k.name)+(r.dchild===id?' · הילד שלי':'')+'</span><div class="sub">'+arrChip(r,id)+'</div></div></div>'});
+ kids.forEach(function(id){var k=D.kids[id],pp=D.parents[k.parent];h+='<div class="rrow" style="background:var(--sheet)">'+Avatar(k.name,'blush',40,k.name)+'<div class="meta grow"><span class="bs">'+esc(k.name)+(r.dchild===id?' · הילד שלי':'')+'</span>'+AddrLine(r.dir==='to'?'כתובת איסוף':'כתובת הורדה',k)+(pp&&pp.id!==r.driver?PhoneLine('טלפון ההורה, '+pp.name,pp.phone):'')+'<div class="sub">'+arrChip(r,id)+'</div></div></div>'});
  h+='</div>';
  if(pend)h+=Btn('בקשות ממתינות להסעה ('+pend+')',{v:'secondary',a:'reqsTab',d:{id:r.id}});
- h+='<div class="card">'+[['חוג',a.full],['מסיע/ה',D.parents[r.driver].name],['מועד',wd(r.date)+' · '+r.time]].map(function(x){return '<div class="kv"><span>'+x[0]+'</span><span>'+esc(x[1])+'</span></div>'}).join('')+'<div class="row wrap g2" style="padding-top:8px">'+StatusChip('verified','רישיון מאומת')+StatusChip('verified','ביטוח מאומת')+'</div></div>';
+ h+='<div class="card">'+[['חוג',a.full],['כתובת החוג',addrOf(a)],['מסיע/ה',D.parents[r.driver].name],['מועד',wd(r.date)+' · '+r.time]].filter(function(x){return x[1]}).map(function(x){return '<div class="kv"><span>'+x[0]+'</span><span>'+esc(x[1])+'</span></div>'}).join('')+'<div class="row wrap g2" style="padding-top:8px">'+StatusChip('verified','רישיון מאומת')+StatusChip('verified','ביטוח מאומת')+'</div></div>';
  if(r.status==='open'||r.status==='full')h+=Btn('ביטול ההסעה',{v:'danger',sm:true,icon:'trash',a:'askCancel',d:{id:r.id}});
  return Screen({role:'driver',kicker:wd(r.date)+' · '+r.time,title:esc(a.full),bubble:DIR[r.dir].n+', '+DIR[r.dir].long,back:true,nav:'rides',actions:profBtn(),body:h});
 }
 /* ================= parent: profile ================= */
 function viewProfile(){
  var u=me(),multi=myKids(u).length>1,h='';
- h+='<div class="card"><div class="act-hd">'+Avatar(u.name,'aqua',56,u.name)+'<div class="grow"><h3 class="t3">'+esc(u.name)+'</h3><div class="bsm mut">'+esc(u.phone)+' · '+esc(u.area)+'</div></div></div><div class="row wrap g2">'+
+ h+='<div class="card"><div class="act-hd">'+Avatar(u.name,'aqua',56,u.name)+'<div class="grow"><h3 class="t3">'+esc(u.name)+'</h3><div class="bsm mut">'+esc(u.phone)+' · '+esc(u.area)+'</div>'+AddrLine('הכתובת שלי',u)+'</div></div><div class="row wrap g2">'+
   (u.drive?StatusChip('verified','מורשה להסיע'):StatusChip('missing','לא מורשה להסיע'))+(u.lic?StatusChip('verified','רישיון מאומת'):StatusChip('missing','רישיון לא מאומת'))+(u.ins?StatusChip('verified','ביטוח מאומת'):StatusChip('missing','ביטוח לא מאומת'))+'</div>'+
   (u.drive?'':'<p class="cap mut">רק הורה שמנהל החוג אישר יכול לפתוח הסעה.</p>')+'</div>';
  if(multi)h+='<h2 class="t4">הילדים שלי</h2>';
  myKids(u).forEach(function(k){
-  h+='<div class="card">'+(multi?'':'<h3 class="t4">הילד שלי</h3>')+'<div class="row">'+Avatar(k.name,'blush',48,k.name)+'<div class="grow"><div class="bs">'+esc(k.name)+'</div><div class="cap mut">'+areaIn(k.area)+'</div></div></div></div>';
+  h+='<div class="card">'+(multi?'':'<h3 class="t4">הילד שלי</h3>')+'<div class="row">'+Avatar(k.name,'blush',48,k.name)+'<div class="grow"><div class="bs">'+esc(k.name)+'</div><div class="cap mut">'+areaIn(k.area)+'</div>'+AddrLine('כתובת הילד',k)+'</div></div></div>';
   h+='<h2 class="t4">החוגים של '+esc(first(k.name))+'</h2>';
-  k.acts.forEach(function(id){var a=act(id);h+='<div class="card"><div class="act-hd"><div class="actic">'+ic(a.icon,26)+'</div><div class="grow"><h3 class="t4">'+esc(a.full)+'</h3><div class="cap mut">'+a.days.map(function(d){return 'יום '+d}).join(', ')+' · '+a.start+'–'+a.end+'</div><div class="cap mut">'+esc(a.place)+'</div></div></div></div>'});
+  k.acts.forEach(function(id){var a=act(id);h+='<div class="card"><div class="act-hd"><div class="actic">'+ic(a.icon,26)+'</div><div class="grow"><h3 class="t4">'+esc(a.full)+'</h3><div class="cap mut">'+a.days.map(function(d){return 'יום '+d}).join(', ')+' · '+a.start+'–'+a.end+'</div><div class="cap mut">'+esc(a.place)+'</div>'+AddrLine('כתובת החוג',a)+'</div></div></div>'});
  });
  if(u.drive){
   /* history: rides from before this week (this week's finished rides stay in "השבוע") */
