@@ -706,11 +706,15 @@ function createRide(f){
 /* ================= driver: my rides, requests, ride detail ================= */
 function etaOf(r){var t=r.time.split(':'),d=new Date(2000,0,1,+t[0],+t[1]-(r.dir==='to'?15:0));return hhmm(d)}
 /* a ride card holds everything about that ride: details, status and the join requests waiting for approval */
+/* ride day: from midnight of the ride date until the end of that day, for a ride that is not cancelled or completed. The driver can start the ride (open the kids list) then. */
+function rideDay(r){return (r.status==='open'||r.status==='full')&&windowState(r)!=='late'}
+function dayReached(r){return now()>=new Date(r.date+'T00:00')}
 function rideCard(r,pend){
  var a=act(r.act),rq=pend.filter(function(p){return p.r.id===r.id}),dt=wd(r.date)+' · '+r.time;
  return '<article class="card act" data-ride="'+r.id+'">'+
   '<button type="button" class="act-hd tog"'+da('rideDetail',{id:r.id})+' aria-label="'+esc(a.full+', '+dt+', '+DIR[r.dir].n+'. לפרטי ההסעה')+'"><div class="actic">'+ic(a.icon,26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+dt+'</div></div>'+DirChip(r.dir)+'<span class="chev">'+ic('chevron',22)+'</span></button>'+
   SeatMeter(r.total-r.free,r.total)+'<div>'+rideChip(r)+'</div>'+
+  (rideDay(r)?Btn(dayReached(r)?'התחלת הסעה':'אפשר להתחיל ביום ההסעה',{icon:'car',a:'rideDetail',d:{id:r.id},dis:!dayReached(r)}):'')+
   (rq.length?'<div class="rqs"><h4 class="t4">בקשות הצטרפות ('+rq.length+')</h4>'+rq.map(reqBlock).join('')+'</div>':'')+'</article>';
 }
 function reqBlock(p){
@@ -731,7 +735,7 @@ function viewRides(){
  if(t==='join'){
   h+=k?joinBody(u,k):Note('אין ילד משויך לחשבון. מנהל החוג משייך ילדים להורים.','info','info');
  }else if(!u.drive){
-  h+=Empty('car','אין הסעות שאתם מסיעים','פתיחת הסעה זמינה להורים שמנהל החוג אישר להסיע.',Btn('להצטרף להסעה',{v:'secondary',a:'rideTab',d:{v:'join'},inline:true}));
+  h+=Empty('car','אין הסעות שאתם מסיעים','פתיחת הסעה זמינה להורים שמנהל החוג אישר להסיע.','<div class="btns">'+Btn('פתיחת הסעה',{icon:'car',a:'newRide'})+Btn('להצטרף להסעה',{v:'secondary',a:'rideTab',d:{v:'join'}})+'</div>');
  }else{
   /* this week = Sunday to Saturday, finished and cancelled rides included. Later = after this Saturday. Earlier weeks are in the profile history. */
   var wStart=dstr(dayAdd(now(),-now().getDay())),wEnd=weekEnd(),byTime=function(a,b){return rdt(a)-rdt(b)};
@@ -744,17 +748,19 @@ function viewRides(){
  return Screen({role:role,kicker:u.drive?'הורה מסיע':'הורה',title:'ניהול הסעות',chips:kidChips(u),bubble:bub,nav:'rides',actions:profBtn(),body:h});
 }
 function viewDetail(){
- var r=ride(S.view.id),u=me(),kids=approvedKids(r),a=act(r.act),w=windowState(r),pend=pendingFor(u.id).filter(function(p){return p.r.id===r.id}).length,h='';
+ var r=ride(S.view.id),u=me(),kids=approvedKids(r),a=act(r.act),w=windowState(r),pend=pendingFor(u.id).filter(function(p){return p.r.id===r.id}).length,h='',fin='';
  h+='<div class="card"><div class="row wrap g2">'+rideChip(r,true)+DirChip(r.dir,true)+'</div>'+SeatMeter(r.total-r.free,r.total)+'<div class="bsm mut">'+ic('pin',16)+' '+(r.dir==='to'?'אזור איסוף':'אזור הורדה')+': '+esc(r.area)+'</div></div>';
  if(r.status==='completed')h+='<div class="card verified"><div class="act-hd"><div class="actic" style="background:var(--ok-bg);color:var(--ok-fg)">'+ic('flag',24)+'</div><div class="grow"><h3 class="t4">ההסעה הסתיימה</h3><div class="cap mut">דיווח הסיום נשמר ב-'+hhmm(new Date(r.doneAt))+'</div></div></div></div>';
  else if(r.status!=='cancelled'){
   var early=w==='early';
-  h+='<div class="card"><h3 class="t4">סיימת את מסלול ההסעה?</h3>'+Btn(early?'אפשר לדווח סיום משעת ההסעה':'סיימתי את ההסעה',{icon:'flag',a:'askFinish',d:{id:r.id},dis:early})+'<p class="cap mut">הדיווח לא מאשר הגעה של ילדים. כל ילד מאושר בנפרד.</p></div>';
+  fin='<div class="card"><h3 class="t4">סיימת את מסלול ההסעה?</h3>'+Btn(early?'אפשר לדווח סיום משעת ההסעה':'סיימתי את ההסעה',{icon:'flag',a:'askFinish',d:{id:r.id},dis:early})+'<p class="cap mut">הדיווח לא מאשר הגעה של ילדים. כל ילד מאושר בנפרד.</p></div>';
  }
+ if(fin&&!rideDay(r))h+=fin;
  h+='<div class="card"><div class="sec-t"><h3 class="t4">אישורי הגעה ('+kids.length+')</h3>'+(kids.length&&kids.every(function(k){return arrInfo(r,k)})?chip('ok','check','כל האישורים התקבלו'):'')+'</div>';
  if(!kids.length)h+='<p class="bsm mut">עדיין אין ילדים מאושרים בהסעה.</p>';
  kids.forEach(function(id){var k=D.kids[id],pp=D.parents[k.parent];h+='<div class="rrow" style="background:var(--sheet)">'+Avatar(k.name,'blush',40,k.name)+'<div class="meta grow"><span class="bs">'+esc(k.name)+(r.dchild===id?' · הילד שלי':'')+'</span>'+AddrLine(r.dir==='to'?'כתובת איסוף':'כתובת הורדה',k)+(pp&&pp.id!==r.driver?PhoneLine('טלפון ההורה, '+pp.name,pp.phone):'')+'<div class="sub">'+arrChip(r,id)+'</div></div></div>'});
  h+='</div>';
+ if(fin&&rideDay(r))h+=fin;
  if(pend)h+=Btn('בקשות ממתינות להסעה ('+pend+')',{v:'secondary',a:'reqsTab',d:{id:r.id}});
  h+='<div class="card">'+[['חוג',a.full],['כתובת החוג',addrOf(a)],['מסיע/ה',D.parents[r.driver].name],['מועד',wd(r.date)+' · '+r.time]].filter(function(x){return x[1]}).map(function(x){return '<div class="kv"><span>'+x[0]+'</span><span>'+esc(x[1])+'</span></div>'}).join('')+'<div class="row wrap g2" style="padding-top:8px">'+StatusChip('verified','רישיון מאומת')+StatusChip('verified','ביטוח מאומת')+'</div></div>';
  if(r.status==='open'||r.status==='full')h+=Btn('ביטול ההסעה',{v:'danger',sm:true,icon:'trash',a:'askCancel',d:{id:r.id}});
