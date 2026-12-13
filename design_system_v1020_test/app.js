@@ -417,7 +417,7 @@ function areaIn(a){return 'ב'+a}
 function addrOf(x){return x?((x.addr||'')+(x.addr&&x.city?', ':'')+(x.city||'')):''}
 function AddrLine(label,x){var t=typeof x==='string'?x:addrOf(x);return t?'<div class="cap mut addr">'+ic('pin',14)+'<span>'+esc(label+': '+t)+'</span></div>':''}
 function PhoneLine(label,num){return num?'<div class="cap mut addr">'+ic('phone',14)+'<span>'+esc(label)+': <bdi dir="ltr">'+esc(num)+'</bdi></span></div>':''}
-function drvAddr(r,ok){var u=me();return ok&&kind()==='parent'&&r&&u&&r.driver!==u.id?AddrLine('כתובת המסיע',D.parents[r.driver]):''}
+function drvAddr(r,ok){var u=me();return ok&&kind()==='parent'&&r&&u&&r.driver!==u.id?PhoneLine('טלפון המסיע',D.parents[r.driver].phone)+AddrLine('כתובת המסיע',D.parents[r.driver]):''}
 function whyMatch(m){
  var o=sideRide(m.to),b=sideRide(m.from);
  if(o&&b){
