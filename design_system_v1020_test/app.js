@@ -48,8 +48,8 @@ var DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי
 var AREAS=['רמת אביב','רמת גן','תל אביב מרכז','פלורנטין','נווה צדק'];
 /* "live" version: open index.html?live=1. The same demo, but the basketball rides are dated TODAY and the judo rides TOMORROW (real dates from the device clock), so a driver can try "התחלת הסעה" on a real day. Separate localStorage key, so it never mixes with the normal demo. */
 var LIVE=/[?&]live=1(&|$)/.test(location.search);
-/* "full" version: open index.html?full=1. Adds a user named עודד who is a licensed driving parent with a child in every activity, and who can switch (demo dialog) between parent, admin and child views, so every action in the app can be tried from one login. Own storage key. Can be combined with live=1. */
-var FULL=/[?&]full=1(&|$)/.test(location.search);
+/* Oded (always on since t53; before that only with ?full=1). Adds a user named עודד who is a licensed driving parent with a child in every activity, and who can switch (demo dialog) between parent, admin and child views, so every action in the app can be tried from one login. Own storage key. Can be combined with live=1. */
+var FULL=true;
 var LD=(function(){var t=new Date(),d0=dstr(t),d1=dstr(dayAdd(t,1)),d2=dstr(dayAdd(t,2)),y=dstr(dayAdd(t,-1));
  return {d0:d0,d1:d1,d2:d2,y:y,w0:DAYS[t.getDay()],w1:DAYS[dayAdd(t,1).getDay()],w2:DAYS[dayAdd(t,2).getDay()]}})();
 var CLOCKS=LIVE?[
@@ -83,14 +83,15 @@ function seedAccounts(){
   {id:'ac6',type:'admin',who:'admin',email:'admin@example.com',active:true,pwSet:true}
  ];
 }
-function seed(){
- var o=seed0();
- if(FULL){
+function addOded(o){
   o.parents.oded={id:'oded',name:'עודד',first:'עודד',last:'',phone:'050-0000008',email:'oded@example.com',addr:'רחוב הדוגמה 8',city:'תל אביב-יפו',area:'רמת אביב',drive:true,lic:1,ins:1,bg:1,ver:'13.12.2026',child:'ori'};
   o.kids.ori={id:'ori',name:'אורי',acts:['bb','judo','art'],city:'תל אביב-יפו',area:'רמת אביב',parent:'oded',addr:'רחוב הדוגמה 8',notes:'',active:true,age:9,gender:'m'};
   o.accounts.unshift({id:'ac8',type:'kid',who:'ori',email:'ori@example.com',active:true,pwSet:true});
   o.accounts.unshift({id:'ac7',type:'parent',who:'oded',email:'oded@example.com',active:true,pwSet:true});
- }
+}
+function seed(){
+ var o=seed0();
+ if(FULL)addOded(o);
  if(!LIVE)return o;
  var dt={r1:LD.d0,r2:LD.d0,r3:LD.d1,r4:LD.d1};
  o.rides.forEach(function(r){r.date=dt[r.id]});
@@ -148,12 +149,13 @@ function seed0(){
  };
 }
 /* ================= state + persistence ================= */
-var KEY='saferide-v1020-test-d3'+(LIVE?'-live':'')+(FULL?'-full':'');
+var KEY='saferide-v1020-test-d3'+(LIVE?'-live':'');
 function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.D&&j.D.rides)return j}catch(e){}return null}
 var saved=load();
 var D=saved?saved.D:seed();
 if(!D.talk)D.talk=seed().talk;
 if(!D.accounts)D.accounts=seedAccounts();
+if(FULL&&!D.parents.oded)addOded(D);
 var S={role:saved?saved.role:null,clock:saved?saved.clock:'a',theme:saved?saved.theme:'auto',motion:saved&&saved.motion||'auto',
  tab:'home',kidSel:'all',homeTab:'week',rideTab:null,view:null,modal:null,open:null,form:null,errs:{},q:{},annTab:'new',notifTab:'alerts',talkDraft:'',talkAct:'',admTab:'dash',sig:'',focus:null,joinAct:'',cards:{},futWeeks:8,flash:null};
 S.chat={msgs:[],draft:''};
