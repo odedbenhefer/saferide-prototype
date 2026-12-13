@@ -48,6 +48,8 @@ var DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי
 var AREAS=['רמת אביב','רמת גן','תל אביב מרכז','פלורנטין','נווה צדק'];
 /* "live" version: open index.html?live=1. The same demo, but the basketball rides are dated TODAY and the judo rides TOMORROW (real dates from the device clock), so a driver can try "התחלת הסעה" on a real day. Separate localStorage key, so it never mixes with the normal demo. */
 var LIVE=/[?&]live=1(&|$)/.test(location.search);
+/* "full" version: open index.html?full=1. Adds a user named עודד who is a licensed driving parent with a child in every activity, and who can switch (demo dialog) between parent, admin and child views, so every action in the app can be tried from one login. Own storage key. Can be combined with live=1. */
+var FULL=/[?&]full=1(&|$)/.test(location.search);
 var LD=(function(){var t=new Date(),d0=dstr(t),d1=dstr(dayAdd(t,1)),d2=dstr(dayAdd(t,2)),y=dstr(dayAdd(t,-1));
  return {d0:d0,d1:d1,d2:d2,y:y,w0:DAYS[t.getDay()],w1:DAYS[dayAdd(t,1).getDay()],w2:DAYS[dayAdd(t,2).getDay()]}})();
 var CLOCKS=LIVE?[
@@ -82,7 +84,14 @@ function seedAccounts(){
  ];
 }
 function seed(){
- var o=seed0();if(!LIVE)return o;
+ var o=seed0();
+ if(FULL){
+  o.parents.oded={id:'oded',name:'עודד',first:'עודד',last:'',phone:'050-0000008',email:'oded@example.com',addr:'רחוב הדוגמה 8',city:'תל אביב-יפו',area:'רמת אביב',drive:true,lic:1,ins:1,bg:1,ver:'13.12.2026',child:'ori'};
+  o.kids.ori={id:'ori',name:'אורי',acts:['bb','judo','art'],city:'תל אביב-יפו',area:'רמת אביב',parent:'oded',addr:'רחוב הדוגמה 8',notes:'',active:true,age:9,gender:'m'};
+  o.accounts.unshift({id:'ac8',type:'kid',who:'ori',email:'ori@example.com',active:true,pwSet:true});
+  o.accounts.unshift({id:'ac7',type:'parent',who:'oded',email:'oded@example.com',active:true,pwSet:true});
+ }
+ if(!LIVE)return o;
  var dt={r1:LD.d0,r2:LD.d0,r3:LD.d1,r4:LD.d1};
  o.rides.forEach(function(r){r.date=dt[r.id]});
  o.acts.bb.days=[LD.w0];o.acts.judo.days=[LD.w1];o.acts.art.days=[LD.w2];
@@ -139,7 +148,7 @@ function seed0(){
  };
 }
 /* ================= state + persistence ================= */
-var KEY='saferide-v1020-test-d3'+(LIVE?'-live':'');
+var KEY='saferide-v1020-test-d3'+(LIVE?'-live':'')+(FULL?'-full':'');
 function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.D&&j.D.rides)return j}catch(e){}return null}
 var saved=load();
 var D=saved?saved.D:seed();
@@ -1014,7 +1023,7 @@ function roleSub(a){
 }
 /* the people on the welcome screen are the active login accounts */
 function roleList(){
- return D.accounts.filter(function(a){return a.active&&acctPerson(a)}).map(function(a){return {k:a.who,name:acctPerson(a).name,sub:roleSub(a),tint:acctTint(a)}});
+ return D.accounts.filter(function(a){return a.active&&acctPerson(a)}).map(function(a){return {k:a.who,name:acctPerson(a).name,sub:(FULL&&a.who==='oded')?'גישה מלאה · הורה מסיע, מנהל וילד':roleSub(a),tint:(FULL&&a.who==='oded')?'lilac':acctTint(a)}});
 }
 function genPw(){return 'SR-'+Math.random().toString(36).slice(2,8)}
 function digits(s){return String(s||'').replace(/\D/g,'')}
@@ -1392,10 +1401,11 @@ function modalHtml(){
   var th=[['auto','אוטומטי'],['light','בהיר'],['dark','כהה']];
   return wrap('<h2 class="t2">מצב הדגמה</h2><p class="bsm mut">כאן מחליפים משתמש ושעון כדי לנסות את כל המסכים.</p>'+
    '<div class="field"><label for="selRole">'+ic('user')+'משתמש</label><select id="selRole" class="in"><option value="">מסך פתיחה</option>'+roleList().map(function(r){return '<option value="'+r.k+'" '+(S.role===r.k?'selected':'')+'>'+r.name+' · '+r.sub+'</option>'}).join('')+'</select></div>'+
+   (FULL?'<div class="field"><span class="lbl2">'+ic('user')+'תצוגה של עודד</span><div class="seg">'+[['oded','הורה מסיע'],['admin','מנהל'],['ori','ילד']].map(function(t){return '<button type="button" aria-pressed="'+(S.role===t[0])+'"'+da('login',{k:t[0]})+'>'+t[1]+'</button>'}).join('')+'</div><p class="cap mut">עודד הוא הורה מסיע מורשה עם ילד בכל החוגים. כאן עוברים למסך המנהל או למסך הילד שלו.</p></div>':'')+
    '<div class="field"><label for="selClock">'+ic('clock')+'שעון ההדגמה</label><select id="selClock" class="in">'+CLOCKS.map(function(c){return '<option value="'+c.k+'" '+(S.clock===c.k?'selected':'')+'>'+c.label+'</option>'}).join('')+'</select></div>'+
    '<div class="field"><span class="lbl2">מראה</span><div class="seg">'+th.map(function(t){return '<button type="button" aria-pressed="'+(S.theme===t[0])+'"'+da('theme',{v:t[0]})+'>'+t[1]+'</button>'}).join('')+'</div></div>'+
    '<div class="field"><span class="lbl2">'+ic('sparkle')+'תנועה של רידי</span><div class="seg"><button type="button" aria-pressed="'+(S.motion==='auto')+'"'+da('motion',{v:'auto'})+'>לפי המכשיר</button><button type="button" aria-pressed="'+(S.motion==='on')+'"'+da('motion',{v:'on'})+'>תמיד</button></div><p class="cap mut">'+(reducedMotion()?'המכשיר שלך מבקש להפחית תנועה, ולכן ב"לפי המכשיר" רידי לא זז. בחר "תמיד" כדי לראות אותו מתנדנד.':'המכשיר לא מבקש להפחית תנועה, אז רידי אמור לזוז כל 2 שניות.')+'</p></div>'+
-   Btn('איפוס נתוני הדמה',{v:'danger',sm:true,a:'resetDemo'})+Btn('סגירה',{a:'closeModal'})+'<p class="cap mut" style="text-align:center">גרסה 1020.10 · גרסת בדיקה'+(LIVE?' · מצב היום ומחר':'')+' · רידי: תנועה לפי המכשיר או תמיד</p>');
+   Btn('איפוס נתוני הדמה',{v:'danger',sm:true,a:'resetDemo'})+Btn('סגירה',{a:'closeModal'})+'<p class="cap mut" style="text-align:center">גרסה 1020.10 · גרסת בדיקה'+(LIVE?' · מצב היום ומחר':'')+(FULL?' · גישה מלאה':'')+' · רידי: תנועה לפי המכשיר או תמיד</p>');
  }
  return '';
 }
