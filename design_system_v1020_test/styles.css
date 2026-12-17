@@ -1,7 +1,7 @@
 /* SafeRide — design_system_v1020
    Tokens and components follow design_system_v1020.md. Light by default, dark via [data-theme="dark"]. */
 :root{
-  --ground:#F2F4FA;--sheet:#F7F8FC;--card:#FFFFFF;--line:#E3E7F2;
+  --ground:#F2F4FA;--sheet:#F7F8FC;--card:#FFFFFF;--line:#E3E7F2;--card-line:#CBD3EA;
   --ink:#1E2340;--ink-muted:#5B6280;
   --tint-sky:#B9C7FF;--tint-aqua:#A6E8EE;--tint-blush:#FFD3DE;--tint-lilac:#DCD6FF;--tint-peach:#FFD0B5;
   --row-out:#F3F5FF;--row-back:#FFF5EE;
@@ -22,7 +22,7 @@
   color-scheme:light;
 }
 :root[data-theme="dark"]{
-  --ground:#12152A;--sheet:#181C34;--card:#222744;--line:#323858;
+  --ground:#12152A;--sheet:#181C34;--card:#222744;--line:#323858;--card-line:#454E7A;
   --ink:#EEF0FA;--ink-muted:#A9AFCC;
   --tint-sky:#2D3B78;--tint-aqua:#1C4E58;--tint-blush:#5E2A3B;--tint-lilac:#3A3368;--tint-peach:#5A3520;
   --row-out:#232B52;--row-back:#3A2A22;
@@ -97,7 +97,7 @@ h1,h2,h3,h4,p{margin:0}
 .stack{display:flex;flex-direction:column;gap:var(--space-4)}
 .sec-t{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
 /* card */
-.card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);text-align:right;border:0;width:100%}
+.card{background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:var(--space-4);display:flex;flex-direction:column;gap:var(--space-3);text-align:right;border:1.5px solid var(--card-line);width:100%}
 .card.act{padding:var(--space-5);gap:var(--space-4)}
 button.card{font:inherit;color:inherit;cursor:pointer}
 .card.verified{background:var(--verified-bg)}
@@ -182,9 +182,9 @@ button.rrow{border:0;width:100%;text-align:right;font:inherit;color:inherit}
 .nav .in{display:flex;align-items:center;padding-left:88px}
 .nav-i{flex:1;max-width:104px;min-height:56px;background:none;border:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:600 12px/16px var(--sans);color:var(--ink-muted)}
 .nav-i .ic{width:26px;height:26px}
-.nav-i{position:relative}
+.nav-i{position:relative;z-index:0}
 .nav-i .badge{position:absolute;top:2px;left:50%;margin-left:6px;min-width:20px;height:20px;border-radius:var(--r-full);background:var(--action);color:var(--on-action);font:700 12px/20px var(--sans);text-align:center;padding:0 5px}
-.nav-i::before{content:"";position:absolute;top:3px;left:50%;width:64px;height:32px;margin-left:-32px;border-radius:var(--r-full);background:transparent;z-index:0}
+.nav-i::before{content:"";position:absolute;top:0;bottom:0;left:2px;right:2px;border-radius:20px;background:transparent;z-index:-1}
 .nav-i .ic{position:relative;z-index:1}
 .nav-i .badge{z-index:2}
 .nav-i[aria-current="page"]{color:var(--action-text)}
@@ -240,7 +240,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .welcome .word{font:800 34px/40px var(--display);color:var(--brand-safe);letter-spacing:-.5px;direction:ltr}
 .welcome .word span{color:var(--brand-ride)}
 .welcome .who{width:100%;display:flex;flex-direction:column;gap:var(--space-3)}
-.role-card{display:flex;align-items:center;gap:var(--space-3);background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:var(--space-3) var(--space-4);border:0;width:100%;text-align:right;font:inherit;color:inherit}
+.role-card{display:flex;align-items:center;gap:var(--space-3);background:var(--card);border-radius:var(--r-card);box-shadow:var(--shadow-card);padding:var(--space-3) var(--space-4);border:1.5px solid var(--card-line);width:100%;text-align:right;font:inherit;color:inherit}
 .role-card>.ic{color:var(--ink-muted);width:22px;height:22px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:var(--space-3)}
 /* dialog + toast */
@@ -332,3 +332,11 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .superbar span{font:700 12px/16px var(--sans);color:var(--on-header-muted);margin-inline-end:auto}
 .superbar button{min-height:32px;padding:0 12px;border-radius:var(--r-full);border:0;background:rgba(255,255,255,.18);color:#fff;font:700 13px/18px var(--sans)}
 .superbar button[aria-pressed="true"]{background:#fff;color:#3A3368}
+
+/* screen title on the sheet (every screen but home). The left padding keeps it clear of Ridi's circle. */
+.sheet.titled,.hd.m96+.sheet.titled{padding-top:18px}
+.pgttl{min-height:36px;padding-left:88px;margin-bottom:var(--space-4)}
+.pgttl h1{margin:0}
+
+/* clearer separation between classes and other boxes (18.12.2026): a delicate frame on every card and more air between them */
+.sheet>.stack{gap:var(--space-5)}

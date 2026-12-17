@@ -397,18 +397,26 @@ function superBar(){
  if(!SUPER||!VIEWS.some(function(v){return v[0]===S.role}))return '';
  return '<div class="superbar" role="group" aria-label="תצוגה של עודד, משתמש-על"><span>משתמש-על</span>'+VIEWS.map(function(v){return '<button type="button" aria-pressed="'+(S.role===v[0])+'"'+da('login',{k:v[0]})+'>'+v[1]+'</button>'}).join('')+'</div>';
 }
+/* who is logged in, for the header of every screen that is not the home screen (18.12.2026) */
+function hdWho(){
+ if(isAdmin())return SUPER?{kick:'מנהל החוג',name:'שלום, עודד'}:{kick:'',name:'מנהל החוג'};
+ var u=me();if(!u)return {kick:'',name:''};
+ var ks=selKids(u);return {kick:ks.length?'הורה של '+kidNames(ks):'הורה',name:'שלום, '+esc(first(u.name))};
+}
 function Screen(o){
  var size=o.mascot===undefined?72:o.mascot;
  /* the white info bubble is only for the child user; parents and the manager get Ridi's small intro bubble only */
  if(!o.bubble)o.bubble='צריכים עזרה? אפשר לשאול אותי.';
+ /* the header always belongs to the user (the home screen greets them). Every screen shows its own title on the sheet, next to the content, with or without tabs under it */
+ var who=o.home?{kick:o.kicker,name:o.title}:hdWho();
  var h='<div class="screen" data-role="'+o.role+'"><header class="hd '+o.role+' m'+size+' sayon'+'">'+
   '<div class="hd-top">'+(o.back?'<button type="button" class="circ" data-a="'+(o.back===true?'back':o.back)+'" aria-label="חזרה">'+ic('fwd',24)+'</button>':'<span class="sp"></span>')+
   '<button type="button" class="demo" data-a="demo">'+ic('sliders',16)+'מצב הדגמה</button>'+
   '<span class="acts">'+(o.actions||'<span class="sp"></span>')+'</span></div>'+
-  (o.kicker?'<div class="kick">'+o.kicker+'</div>':'')+'<h1 class="t1">'+o.title+'</h1>'+(o.chips||'')+superBar()+
+  (who.kick?'<div class="kick">'+who.kick+'</div>':'')+'<div class="t1">'+who.name+'</div>'+(o.chips||'')+superBar()+
   (o.bubble&&o.role==='child'?'<div class="bubble">'+o.bubble+'</div>':'')+
   RidiBtn(size,o.look)+RidiSay(size)+'</header>'+
-  '<main class="sheet'+(o.nav?' hasnav':'')+'"><div class="stack">'+o.body+'</div></main>';
+  '<main class="sheet'+(o.nav?' hasnav':'')+' titled"><div class="pgttl"><h1 class="t2">'+(o.home?o.page:o.title)+'</h1>'+(o.sub?'<div class="bsm mut">'+o.sub+'</div>':'')+'</div><div class="stack">'+o.body+'</div></main>';
  if(o.nav) h+=BottomNav(o.nav);
  return h+'</div>';
 }
@@ -692,7 +700,7 @@ function viewHome(){
  if(!k)body+=Note('אין ילד משויך לחשבון. מנהל החוג משייך ילדים להורים.','info','info');
  else if(t==='week')body+=weekBody(u,ks,wk);
  else body+=futureBody(k,fu,wEnd,true);
- return Screen({role:'parent',kicker:k?'הורה של '+kidNames(ks):'הורה',title:'שלום, '+esc(first(u.name)),chips:kidChips(u),bubble:bub,mascot:72,look:'right',actions:profBtn(),nav:'home',body:body});
+ return Screen({role:'parent',kicker:k?'הורה של '+kidNames(ks):'הורה',title:'שלום, '+esc(first(u.name)),chips:kidChips(u),bubble:bub,mascot:72,look:'right',actions:profBtn(),nav:'home',home:true,page:'בית',body:body});
 }
 function weekBody(u,ks,wk){
  var h='',k=ks[0];
@@ -804,7 +812,7 @@ function viewJoin(){
  });
  h+=Note('אישור בכיוון אחד הוא זמני. הילד מסודר רק כששני הכיוונים מאושרים, וכל מסיע מאשר את הכיוון שלו.','info','info');
  h+=ready?Btn('שליחת בקשה · הלוך + חזור',{icon:'send',a:'sendJoin'}):Btn('בחרו הסעת הלוך והסעת חזור',{dis:true});
- return Screen({role:'parent',kicker:'בקשת הצטרפות',title:esc(a.full),bubble:wd(j.date)+' · '+esc(first(kid.name)),back:true,nav:'rides',actions:profBtn(),body:'<article class="card act">'+h+'</article>'});
+ return Screen({role:'parent',title:'בקשת הצטרפות',bubble:wd(j.date)+' · '+esc(first(kid.name)),back:true,nav:'rides',actions:profBtn(),body:'<article class="card act">'+h+'</article>'});
 }
 function sendJoin(){
  var j=S.view.j,u=me(),o=ride(j.out),b=ride(j.back);
@@ -922,7 +930,7 @@ function viewDetail(){
  if(pend)h+=Btn('בקשות ממתינות להסעה ('+pend+')',{v:'secondary',a:'reqsTab',d:{id:r.id}});
  h+='<div class="card">'+[['חוג',a.full],['כתובת החוג',addrOf(a)],['מסיע/ה',D.parents[r.driver].name],['מועד',wd(r.date)+' · '+r.time]].filter(function(x){return x[1]}).map(function(x){return '<div class="kv"><span>'+x[0]+'</span><span>'+esc(x[1])+'</span></div>'}).join('')+'<div class="row wrap g2" style="padding-top:8px">'+StatusChip('verified','רישיון מאומת')+StatusChip('verified','ביטוח מאומת')+'</div></div>';
  if(r.status==='open'||r.status==='full')h+=Btn('ביטול ההסעה',{v:'danger',sm:true,icon:'trash',a:'askCancel',d:{id:r.id}});
- return Screen({role:'driver',kicker:wd(r.date)+' · '+r.time,title:esc(a.full),bubble:DIR[r.dir].n+', '+DIR[r.dir].long,back:true,nav:'rides',actions:profBtn(),body:h});
+ return Screen({role:'driver',title:esc(a.full),sub:wd(r.date)+' · '+r.time,bubble:DIR[r.dir].n+', '+DIR[r.dir].long,back:true,nav:'rides',actions:profBtn(),body:h});
 }
 /* ================= parent: profile ================= */
 function viewProfile(){
@@ -942,14 +950,13 @@ function viewProfile(){
   h+='<h2 class="t4">היסטוריית הסעות</h2>'+(old.length?old.map(function(r){return rideCard(r,[])}).join(''):Empty('clock','אין עדיין היסטוריית הסעות','הסעות משבועות קודמים יופיעו כאן.'));
  }
  h+=Btn('החלפת משתמש',{v:'secondary',a:'logout'});
- return Screen({role:'parent',kicker:'הפרופיל שלי',title:esc(first(u.name)),back:'goHome',nav:'profile',body:h});
+ return Screen({role:'parent',title:'הפרופיל שלי',back:'goHome',nav:'profile',body:h});
 }
 /* ================= child ================= */
 function viewChild(){
  var kid=D.kids[S.role]||D.kids.noam,pl=plan(kid),h='',today=dstr(now());
  var nr=kidRides(kid.id).filter(function(r){return r.status!=='completed'&&r.date>=today})[0];
  var bub=nr?'ההסעה הבאה שלך ביום '+dayOf(nr.date)+' ב-'+nr.time+', עם '+esc(first(D.parents[nr.driver].name))+'.':'עוד אין לך הסעה מסודרת. ההורה שלך שולח בקשה.';
- h+='<h2 class="t2">השיבוץ שלי</h2>';
  pl.forEach(function(s){
   var placed=s.to&&s.to.state==='ok'&&s.from&&s.from.state==='ok',rows=[];
   ['to','from'].forEach(function(dir){
@@ -969,7 +976,7 @@ function viewChild(){
   h+='<article class="card act"><div class="act-hd"><div class="actic">'+ic(a.icon,26)+'</div><div class="grow"><h3 class="t3">'+esc(a.full)+'</h3><div class="bsm mut">'+a.days.map(function(d){return 'יום '+d}).join(', ')+' · '+a.start+'</div></div>'+StatusChip('unplaced',null,true)+'</div>'+Why('ההורה שלך עדיין לא שלח בקשה להסעה לחוג הזה.')+'</article>';
  });
  h+=Btn('החלפת משתמש',{v:'ghost',a:'logout'});
- return Screen({role:'child',kicker:'הסעות לחוגים',title:'שלום, '+esc(first(kid.name)),bubble:bub,mascot:96,look:'right',body:h});
+ return Screen({role:'child',kicker:'הסעות לחוגים',title:'שלום, '+esc(first(kid.name)),bubble:bub,mascot:96,look:'right',home:true,page:'השיבוץ שלי',body:h});
 }
 /* ================= admin ================= */
 function admStats(){
@@ -1169,7 +1176,7 @@ function viewAdmProfile(){
  var h='<div class="card"><div class="act-hd">'+Avatar('מנהל החוג','lilac',56,'מנהל החוג')+'<div class="grow"><h3 class="t3">מנהל החוג</h3><div class="bsm mut">ניהול הורים, ילדים וחוגים</div></div></div><div class="row wrap g2">'+StatusChip('verified','מנהל')+'</div></div>';
  h+='<button type="button" class="opt"'+da('dataHome')+'><span class="actic">'+ic('grid',26)+'</span><span class="grow"><span class="bs">ניהול נתונים</span><span class="cap mut">הורים, ילדים, חוגים, חשבונות כניסה וייבוא מרוכז</span></span></button>';
  h+=Btn('החלפת משתמש',{v:'secondary',a:'logout'});
- return Screen({role:'admin',kicker:'הפרופיל שלי',title:'מנהל החוג',back:true,body:h});
+ return Screen({role:'admin',title:'הפרופיל שלי',back:true,body:h});
 }
 function viewData(){return viewAdmData()}
 function viewDataList(){
