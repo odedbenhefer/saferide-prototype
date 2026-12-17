@@ -255,8 +255,12 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .ridi svg{transform-origin:50% 100%}
 @media (prefers-reduced-motion:no-preference){.ridi svg{animation:ridi-wiggle 2s ease-in-out infinite}}
 :root[data-motion="on"] .ridi svg{animation:ridi-wiggle 2s ease-in-out infinite}
-.dialog.chat{padding-top:var(--space-4);gap:var(--space-3);max-height:min(640px,86vh)}
-.dialog.chat .msgs{flex:0 1 auto}
+/* chat with Ridi: full screen, header and input stay put, only the conversation scrolls; a short conversation sits next to the input (18.12.2026) */
+.dialog.chat{height:100vh;height:100dvh;max-height:none;border-radius:0;padding:var(--space-3) var(--space-4) calc(var(--space-3) + env(safe-area-inset-bottom,0px));gap:0;overflow:hidden}
+.dialog.chat .chat-hd{padding-bottom:var(--space-3);border-bottom:1px solid var(--line)}
+.dialog.chat .msgs{padding:var(--space-3) 0}
+.dialog.chat .msgs>:first-child{margin-top:auto}
+.dialog.chat .composer{padding-top:var(--space-3);border-top:1px solid var(--line)}
 .chat-hd{display:flex;align-items:center;gap:var(--space-3)}
 .chat-hd .rd{width:44px;height:44px;border-radius:var(--r-full);background:var(--tint-aqua);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:none}
 .msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-1) 0}
@@ -266,8 +270,6 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .msg.me{align-self:flex-end;background:var(--action);color:var(--on-action);border-bottom-left-radius:4px}
 .items{display:flex;flex-direction:column;gap:var(--space-2);align-self:stretch}
 .items .card{box-shadow:none;background:var(--sheet);padding:var(--space-3)}
-.sugg{display:flex;flex-wrap:wrap;gap:var(--space-2)}
-.sugg button{min-height:44px;padding:0 14px;border-radius:var(--r-full);border:1.5px solid var(--action-line);background:var(--card);color:var(--action-text);font:700 14px/18px var(--display)}
 .composer{display:flex;gap:var(--space-2);align-items:center}
 .composer .in{flex:1}
 .composer .send{width:52px;height:52px;border-radius:var(--r-btn);border:0;background:var(--action);color:var(--on-action);display:inline-flex;align-items:center;justify-content:center;flex:none}

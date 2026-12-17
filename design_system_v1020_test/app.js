@@ -1448,23 +1448,12 @@ function delForm(){
 function reducedMotion(){try{return !!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)}catch(e){return false}}
 function newChat(){return {msgs:[],draft:''}}
 function botSay(text,items){S.chat.msgs.push({from:'bot',text:text,items:items||[]})}
-function chatChips(){
- var k=kind(),u=me();
- if(k==='kid')return ['מי לוקח אותי היום?','מי מחזיר אותי?'];
- if(k==='admin')return ['כמה ילדים רשומים?','הכן הודעה להורי החוג','הוסף חוג שחייה ביום רביעי'];
- var c=[];
- var ck=kidOf(u);
- if(!S.view&&S.tab==='home'&&ck&&matches(u,ck).length)c.push('למה ההסעה מתאימה?');
- c.push('מצא לי הסעה','מי מחזיר את הילד?');
- if(u&&u.drive)c.push('פתח הסעה ביום שני ב-16:30 אל החוג');
- return c;
-}
 function myRidesAnswer(kid,t){
  if(!kid){botSay('אין ילד משויך לחשבון.');return}
  var dir=/מחזיר|חזור|חזרה/.test(t)?'from':/מביא|הלוך/.test(t)?'to':null,self=kind()==='kid';
  var l=kidRides(kid.id).filter(function(r){return r.date>=dstr(now())&&(!dir||r.dir===dir)&&r.status!=='completed'});
  if(!l.length){botSay('אין כרגע הסעת '+(dir?dirName(dir)+' ':'')+'מאושרת '+(self?'עבורך':'ל'+first(kid.name))+'.'+(kind()==='parent'?' אפשר לבקש ב"ניהול הסעות", בלשונית "להצטרף להסעה".':''));return}
- botSay(self?'אלה ההסעות המאושרות שלך:':'אלה ההסעות המאושרות של '+first(kid.name)+':',l.slice(0,3).map(function(r){return {t:'ride',id:r.id}}));
+ botSay(self?'אלה ההסעות המאושרות שלך:':'אלה ההסעות המאושרות של '+first(kid.name)+':',l.slice(0,3).map(function(r){return {t:'ride',id:r.id,kid:kid.id}}));
 }
 function chatAsk(t){
  t=t.trim();if(!t)return;
@@ -1497,7 +1486,7 @@ function chatAsk(t){
   if(!kid){botSay('אין ילד משויך לחשבון.');return}
   var ms=matches(u,kid);
   if(!ms.length){botSay('לא מצאתי הסעה פנויה שמתאימה. כשתיפתח הסעה חדשה היא תופיע ב"ניהול הסעות", בלשונית "להצטרף להסעה".');return}
-  botSay('מצאתי '+ms.length+(ms.length===1?' אפשרות':' אפשרויות')+'. הבחירה שולחת רק בקשה, והמסיע הוא שמאשר.',ms.slice(0,3).map(function(m){var both=!!(sideRide(m.to)&&sideRide(m.from));return {t:'join',act:m.act,date:m.date,ok:both,why:!sideRide(m.to)?'ממתינים להסעת הלוך':'ממתינים להסעת חזור'}}));return;
+  botSay('מצאתי '+ms.length+(ms.length===1?' אפשרות':' אפשרויות')+'. הבחירה שולחת רק בקשה, והמסיע הוא שמאשר.',ms.slice(0,3).map(function(m){var both=!!(sideRide(m.to)&&sideRide(m.from));return {t:'join',act:m.act,date:m.date,ok:both,kid:kid.id,to:(sideRide(m.to)||{}).id,from:(sideRide(m.from)||{}).id,why:!sideRide(m.to)?'ממתינים להסעת הלוך':'ממתינים להסעת חזור'}}));return;
  }
  if(/פתח|פותח|אני מסיע|נוסע/.test(t)){
   if(!u.drive){botSay('רק הורה שמנהל החוג אישר להסיע יכול לפתוח הסעה.');return}
@@ -1509,9 +1498,17 @@ function chatAsk(t){
  }
  botSay('אני יכול לעזור לחפש הסעה, להסביר למה היא מתאימה, לענות "מי מחזיר את הילד?" ולהכין טיוטה של הסעה חדשה.');
 }
+/* an approved ride inside the chat: the class, when, who drives, where, and for whom */
+function chatRide(it){
+ var r=ride(it.id),a=act(r.act),d=D.parents[r.driver],kid=D.kids[it.kid],to=r.dir==='to',st=rstat(r);
+ return '<article class="card"><div class="act-hd"><div class="actic">'+ic(a.icon,26)+'</div><div class="grow"><h3 class="t4">'+esc(a.full)+'</h3><div class="cap mut">'+wd(r.date)+'</div></div>'+DirChip(r.dir)+'</div>'+
+  '<div class="row g3">'+Avatar(d.name,to?'sky':'peach',40,d.name)+'<div class="grow"><div class="bs">מסיע: '+esc(d.name)+'</div><div class="cap mut">'+(to?'שעה '+r.time+' · איסוף משוער '+etaOf(r):'יציאה מהחוג '+r.time)+'</div></div></div>'+
+  '<div class="cap mut addr">'+ic('pin',14)+'<span>'+(to?'אזור איסוף':'אזור הורדה')+': '+esc(r.area)+'</span></div>'+AddrLine('כתובת החוג',a)+
+  '<div class="row g2 wrap">'+StatusChip('approved')+(st==='open'||st==='full'?'':rideChip(r))+(kid&&kind()!=='kid'?'<span class="cap mut">עבור '+esc(first(kid.name))+'</span>':'')+'</div></article>';
+}
 function chatItem(it){
- if(it.t==='ride'){var r=ride(it.id);return RideRow(r,{noSeats:true,sub:rideChip(r)})}
- if(it.t==='join'){var a=act(it.act);return '<div class="card"><div class="act-hd"><div class="actic">'+ic(a.icon,26)+'</div><div class="grow"><h3 class="t4">'+esc(a.full)+'</h3><div class="cap mut">'+wd(it.date)+'</div></div></div>'+(it.ok?Btn('להצטרף לנסיעה',{sm:true,a:'chatJoin',d:{act:it.act,date:it.date}}):Btn(it.why,{sm:true,dis:true}))+'</div>'}
+ if(it.t==='ride')return chatRide(it);
+ if(it.t==='join'){var a=act(it.act);return '<div class="card"><div class="act-hd"><div class="actic">'+ic(a.icon,26)+'</div><div class="grow"><h3 class="t4">'+esc(a.full)+'</h3><div class="cap mut">'+wd(it.date)+(D.kids[it.kid]?' · '+esc(first(D.kids[it.kid].name)):'')+'</div></div></div>'+AddrLine('כתובת החוג',a)+'<div class="rows">'+RideRow(it.to?ride(it.to):null,{dir:'to'})+RideRow(it.from?ride(it.from):null,{dir:'from'})+'</div>'+(it.ok?Btn('להצטרף לנסיעה',{sm:true,a:'chatJoin',d:{act:it.act,date:it.date}}):Btn(it.why,{sm:true,dis:true}))+'</div>'}
  if(it.t==='link')return Btn(it.l,{v:'secondary',sm:true,a:it.a,d:it.d});
  return '';
 }
@@ -1522,7 +1519,7 @@ function chatModal(){
   if(m.from==='me')h+='<div class="msg me">'+esc(m.text)+'</div>';
   else{h+='<div class="msg bot">'+ic('sparkle',18)+'<span>'+esc(m.text)+'</span></div>';if(m.items.length)h+='<div class="items">'+m.items.map(chatItem).join('')+'</div>'}
  });
- h+='</div><div class="sugg">'+chatChips().map(function(c){return '<button type="button"'+da('chatPrompt',{t:c})+'>'+esc(c)+'</button>'}).join('')+'</div>';
+ h+='</div>';
  h+='<form class="composer" data-submit="chat"><input id="chatIn" class="in" autocomplete="off" placeholder="כתבו לרידי" aria-label="הודעה לרידי" value="'+esc(S.chat.draft)+'"><button type="submit" class="send" aria-label="שליחה">'+ic('send',22)+'</button></form>';
  return '<div class="modal" data-a="closeModal" data-bg="1"><div class="dialog chat" role="dialog" aria-modal="true" aria-label="שיחה עם רידי">'+h+'</div></div>';
 }
@@ -1582,7 +1579,7 @@ function render(){
   if(fc){fc.scrollIntoView({block:'center'});fc.classList.add('flash');setTimeout(function(){fc.classList.remove('flash')},2000)}
  }
  if(S.focusTalk){S.focusTalk=false;var ti=document.getElementById('talkIn');if(ti){ti.scrollIntoView({block:'center'});ti.focus()}}
- if(S.modal&&S.modal.t==='chat'){var mb=document.getElementById('msgs');if(mb)mb.scrollTop=mb.scrollHeight;if(S.focusChat){var ci=document.getElementById('chatIn');if(ci)ci.focus();S.focusChat=false}}
+ if(S.modal&&S.modal.t==='chat'){var mb=document.getElementById('msgs');if(mb){var mine=mb.querySelectorAll('.msg.me'),q=mine[mine.length-1];mb.scrollTop=q?q.getBoundingClientRect().top-mb.getBoundingClientRect().top:mb.scrollHeight}if(S.focusChat){var ci=document.getElementById('chatIn');if(ci)ci.focus();S.focusChat=false}}
  save();
 }
 function refreshList(key){
@@ -1595,7 +1592,6 @@ var H={
  logout:function(){S.chat=newChat();S.role=null;S.kidSel='all';S.navStack=[];S.view=null;S.form=null;S.modal=null;render()},
  demo:function(){S.modal={t:'demo'};render()},
  chat:function(){S.modal={t:'chat'};HINT=false;try{localStorage.setItem('saferide-v1020-test-hint','1')}catch(e){}render()},
- chatPrompt:function(d){chatAsk(d.t);render()},
  chatJoin:function(d){S.modal=null;startJoin(d.act,d.date)},
  chatNewRide:function(){S.modal=null;go({name:'new'})},
  chatAnn:function(d){S.modal=null;S.form=annInit();S.form.aud=d.aud;S.annTab='new';go({name:'ann'})},
