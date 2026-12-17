@@ -47,12 +47,19 @@ function ic(n,s,w){return '<svg class="ic" viewBox="0 0 24 24" fill="none" strok
 var DAYS=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
 var AREAS=['רמת אביב','רמת גן','תל אביב מרכז','פלורנטין','נווה צדק'];
 /* "live" version: open index.html?live=1. The same demo, but the basketball rides are dated TODAY and the judo rides TOMORROW (real dates from the device clock), so a driver can try "התחלת הסעה" on a real day. Separate localStorage key, so it never mixes with the normal demo. */
-var LIVE=/[?&]live=1(&|$)/.test(location.search);
+/* "super user" version: open index.html?super=1. Starts logged in as Oded, shows a view switcher (driving parent / manager / child) in every header, and loads demo data with every state of rides, requests, messages and accounts. Own storage key, so the normal demo is not touched. */
+var SUPER=/[?&]super=1(&|$)/.test(location.search);
+var LIVE=!SUPER&&/[?&]live=1(&|$)/.test(location.search);
 /* Oded (always on since t53; before that only with ?full=1). Adds a user named עודד who is a licensed driving parent with a child in every activity, and who can switch (demo dialog) between parent, admin and child views, so every action in the app can be tried from one login. Own storage key. Can be combined with live=1. */
 var FULL=true;
 var LD=(function(){var t=new Date(),d0=dstr(t),d1=dstr(dayAdd(t,1)),d2=dstr(dayAdd(t,2)),y=dstr(dayAdd(t,-1));
  return {d0:d0,d1:d1,d2:d2,y:y,w0:DAYS[t.getDay()],w1:DAYS[dayAdd(t,1).getDay()],w2:DAYS[dayAdd(t,2).getDay()]}})();
-var CLOCKS=LIVE?[
+var CLOCKS=SUPER?[
+ {k:'a',label:"11.11 · 16:40, באמצע הסעת ג'ודו",iso:'2026-11-11T16:40'},
+ {k:'b',label:'11.11 · 08:00, בוקר',iso:'2026-11-11T08:00'},
+ {k:'c',label:'11.11 · 18:30, אחרי החזור',iso:'2026-11-11T18:30'},
+ {k:'d',label:'12.11 · למחרת',iso:'2026-11-12T09:00'}
+]:LIVE?[
  {k:'a',label:'היום '+fd(LD.d0)+' · בוקר, לפני ההסעות',iso:LD.d0+'T08:00'},
  {k:'b',label:'היום · 17:12, אחרי ההלוך',iso:LD.d0+'T17:12'},
  {k:'c',label:'היום · 18:45, אחרי החזור',iso:LD.d0+'T18:45'},
@@ -89,9 +96,120 @@ function addOded(o){
   o.accounts.unshift({id:'ac8',type:'kid',who:'ori',email:'ori@example.com',active:true,pwSet:true});
   o.accounts.unshift({id:'ac7',type:'parent',who:'oded',email:'oded@example.com',active:true,pwSet:true});
 }
+/* the data of the ?super=1 version: one place for every state the app can show. "Now" is Wednesday 11.11.2026 16:40. */
+function addSuper(o){
+ var TA='תל אביב-יפו',RA='רמת אביב';
+ function A(id,name,full,icon,day,start,end){o.acts[id]={id:id,name:name,full:full,place:'מרכז קהילתי, '+RA,addr:'רחוב הדוגמה 20',city:TA,days:[day],start:start,end:end,icon:icon}}
+ A('swim','שחייה','חוג שחייה','sparkle','חמישי','15:00','16:00');
+ A('music','מוזיקה','חוג מוזיקה','music','חמישי','18:00','19:00');
+ A('chess','שחמט','חוג שחמט','grid','שישי','09:00','10:00');
+ A('dance','ריקוד','חוג ריקוד','music','שישי','10:30','11:30');
+ A('tennis','טניס','חוג טניס','ball','שישי','12:00','13:00');
+ A('robot','רובוטיקה','חוג רובוטיקה','sliders','שישי','13:30','14:30');
+ /* children */
+ o.kids.ori.acts=['bb','judo','art','swim','music','chess','dance','tennis','robot'];
+ o.kids.noga={id:'noga',name:'נוגה',acts:['judo','art','dance'],city:TA,area:RA,parent:'oded',addr:'רחוב הדוגמה 8',notes:'',active:true,age:7,gender:'f'};
+ o.kids.maya.acts=['bb','art','judo'];o.kids.ron.acts=['art','judo'];o.kids.tamar.acts=['art','bb'];o.kids.yuval.acts=['bb','judo'];
+ /* manager states: a rejected parent, an inactive child, a child without a parent, a suspended account and an account without a password */
+ o.parents.tal={id:'tal',name:'טל אבני',phone:'050-0000009',email:'tal@example.com',addr:'רחוב הדוגמה 9',city:TA,area:'פלורנטין',drive:false,lic:0,ins:0,bg:0,ver:'1.11.2026',child:'shir'};
+ o.kids.shir={id:'shir',name:'שיר אבני',acts:['art'],city:TA,area:'פלורנטין',parent:'tal',addr:'רחוב הדוגמה 9',notes:'אלרגיה לבוטנים',active:false,age:8,gender:'f'};
+ o.kids.lior={id:'lior',name:'ליאור שדה',acts:[],city:TA,area:RA,parent:null,addr:'רחוב הדוגמה 10',notes:'',active:true,age:6,gender:'m'};
+ o.accounts.push({id:'ac9',type:'parent',who:'merav',email:'merav@example.com',active:false,pwSet:true});
+ o.accounts.push({id:'ac10',type:'parent',who:'or',email:'or@example.com',active:true,pwSet:false});
+ /* rides: id, direction, class, day of November, time, driver, seats, driver's child, status */
+ o.rides=[];o.reqs=[];
+ function R(id,dir,a,day,time,driver,total,dchild,status,arr){
+  var date='2026-11-'+String(day).padStart(2,'0'),x={id:id,dir:dir,act:a,date:date,time:time,driver:driver,area:RA,total:total,free:total,dchild:dchild||null,status:status||'open',arr:{}};
+  if(x.status==='completed')x.doneAt=new Date(date+'T'+time).getTime()+45*60000,x.doneAt=new Date(x.doneAt).toISOString();
+  for(var k in arr||{}){x.arr[k]={};x.arr[k][arr[k]+'_at']=new Date(date+'T'+time).toISOString()}
+  o.rides.push(x);
+ }
+ function Q(id,kid,a,out,back,so,sb,end){o.reqs.push({id:id,parent:o.kids[kid].parent,child:kid,act:a,out:out,back:back,so:so,sb:sb,end:end||null})}
+ /* last week: history (completed, cancelled) */
+ R('s1','to','bb',2,'17:00','oded',4,'ori','completed',{ori:'child'});
+ R('s2','from','bb',2,'18:30','oded',4,'ori','completed',{ori:'guardian'});
+ R('s3','to','art',5,'16:00','oded',4,'noga','cancelled');
+ /* this week, already past: completed, not reported as finished, cancelled */
+ R('s4','from','art',8,'17:15','oded',3,'noga','completed');
+ R('s5','to','bb',9,'17:00','oded',4,'ori','completed',{ori:'child',yuval:'guardian'});
+ R('s6','from','bb',9,'18:30','oded',4,'ori','open');
+ R('s7','to','swim',10,'15:00','oded',4,null,'cancelled');
+ /* today: Oded drives נוגה (in progress, then the way back), יעל drives אורי */
+ R('s8','to','judo',11,'16:30','oded',4,'noga','open',{maya:'guardian'});
+ R('s9','from','judo',11,'17:45','oded',4,'noga');
+ R('s10','to','judo',11,'16:30','yael',4,null);
+ R('s11','from','judo',11,'17:45','yael',2,null);
+ /* tomorrow: a full ride, a ride with one seat and two requests, and rides of other drivers */
+ R('s12','to','art',12,'16:00','oded',3,'noga');
+ R('s13','from','art',12,'17:15','oded',2,'noga');
+ R('s14','to','art',12,'16:00','sharon',3,null);
+ R('s15','from','art',12,'17:15','dana',4,null);
+ R('s16','to','swim',12,'15:00','yael',3,null);
+ R('s17','from','swim',12,'16:00','dana',3,null);
+ R('s18','to','music',12,'18:00','sharon',3,null);
+ R('s19','from','music',12,'19:00','yael',3,null);
+ /* Friday: cancelled by the driver, several options to join, only one direction */
+ R('s20','to','chess',13,'09:00','sharon',3,null,'cancelled');
+ R('s21','from','chess',13,'10:00','dana',3,null);
+ R('s22','to','dance',13,'10:30','sharon',3,null);
+ R('s23','to','dance',13,'10:30','dana',2,null);
+ R('s24','from','dance',13,'11:30','yael',3,null);
+ R('s25','to','tennis',13,'12:00','dana',3,null);
+ /* coming weeks */
+ R('s26','to','bb',16,'17:00','sharon',3,null);
+ R('s27','to','bb',16,'17:00','dana',3,null);
+ R('s28','from','bb',16,'18:30','yael',3,null);
+ R('s29','to','robot',20,'13:30','oded',4,null);
+ R('s30','from','tennis',20,'13:00','yael',3,null);
+ R('s31','to','bb',23,'17:00','oded',4,'ori');
+ R('s32','from','bb',23,'18:30','oded',4,'ori');
+ R('s33','to','judo',25,'16:30','oded',3,'noga');
+ /* Oded's children: settled, one side approved, both waiting, rejected, cancelled */
+ Q('sq1','ori','judo','s10','s11','approved','approved');
+ Q('sq2','ori','art','s14','s15','approved','pending');
+ Q('sq3','ori','swim','s16','s17','pending','pending');
+ Q('sq4','ori','music','s18','s19','rejected','rejected','back_rejected');
+ Q('sq5','ori','chess','s20','s21','rejected','rejected','out_cancelled');
+ /* other children: passengers in Oded's rides and requests waiting for him */
+ Q('sq6','yuval','bb','s5','s6','approved','approved');
+ Q('sq7','gal','bb','s5','s6','approved','approved');
+ Q('sq8','maya','judo','s8','s9','approved','approved');
+ Q('sq9','ron','judo','s8','s9','approved','approved');
+ Q('sq10','yuval','judo','s10','s9','approved','pending');
+ Q('sq11','noam','judo','s10','s11','approved','approved');
+ Q('sq12','ron','art','s12','s15','approved','approved');
+ Q('sq13','tamar','art','s12','s15','approved','approved');
+ Q('sq14','maya','art','s14','s13','approved','pending');
+ Q('sq15','noam','art','s14','s13','pending','pending');
+ Q('sq16','tamar','bb','s31','s32','pending','pending');
+ /* seats follow the approved children */
+ o.rides.forEach(function(r){
+  var taken=r.dchild?1:0;
+  o.reqs.forEach(function(q){if(q.parent!==r.driver&&((q.out===r.id&&q.so==='approved')||(q.back===r.id&&q.sb==='approved')))taken++});
+  r.free=Math.max(0,r.total-taken);if(r.status==='open'&&!r.free)r.status='full';
+ });
+ o.ann=[
+  {id:'n1',title:'שינוי בשעת ההסעה',body:'ההסעה של חוג כדורסל תצא 10 דקות מוקדם יותר.',aud:'bb',status:'sent',when:'8.11'},
+  {id:'n2',title:'אין חוגים בחנוכה',body:'בשבוע של חנוכה לא יתקיימו חוגים.',aud:'all',status:'sent',when:'9.11'},
+  {id:'n3',title:"להביא חגורה לג'ודו",body:'מהשבוע מתאמנים עם חגורה.',aud:'judo',status:'sent',when:'10.11'},
+  {id:'n4',title:'תערוכת סוף סמסטר',body:'ההורים מוזמנים לתערוכה בבית האמנות.',aud:'art',status:'sched',when:'15.11 09:00',at:'2026-11-15T09:00'},
+  {id:'n5',title:'תשלום לסמסטר',body:'תזכורת להסדרת התשלום.',aud:'all',status:'sched',when:'18.11 08:00',at:'2026-11-18T08:00'}
+ ];
+ var n=o.talk.length;
+ [['oded','bb',null,'09T19:05','תודה לכולם, ההלוך לכדורסל עבר חלק.'],
+  ['yael','judo',null,'10T20:12',"מחר אני מסיעה לג'ודו הלוך וחזור."],
+  ['admin','dance',null,'11T08:30','חוג ריקוד ביום שישי מתקיים כרגיל.'],
+  ['oded','art','noga','11T09:15','יש אצלי הסעה מלאה מחר לאומנות, בדרך חזור נשאר מקום אחד.'],
+  ['or','judo','yuval','11T12:40','שלחתי בקשה לחזור מהג׳ודו, תודה מראש.'],
+  ['dana','swim',null,'11T15:02','אפשר להצטרף אליי בחזור מהשחייה מחר. שימו לב: להביא מגבת, כובע ים ובקבוק מים, ולהמתין ליד הכניסה הראשית.']
+ ].forEach(function(m){o.talk.push({n:++n,from:m[0],act:m[1],kid:m[2],at:'2026-11-'+m[3],text:m[4]})});
+ o.seq=100;
+ return o;
+}
 function seed(){
  var o=seed0();
  if(FULL)addOded(o);
+ if(SUPER)return addSuper(o);
  if(!LIVE)return o;
  var dt={r1:LD.d0,r2:LD.d0,r3:LD.d1,r4:LD.d1};
  o.rides.forEach(function(r){r.date=dt[r.id]});
@@ -149,14 +267,14 @@ function seed0(){
  };
 }
 /* ================= state + persistence ================= */
-var KEY='saferide-v1020-test-d3'+(LIVE?'-live':'');
+var KEY='saferide-v1020-test-d3'+(LIVE?'-live':'')+(SUPER?'-super':'');
 function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.D&&j.D.rides)return j}catch(e){}return null}
 var saved=load();
 var D=saved?saved.D:seed();
 if(!D.talk)D.talk=seed().talk;
 if(!D.accounts)D.accounts=seedAccounts();
 if(FULL&&!D.parents.oded)addOded(D);
-var S={role:saved?saved.role:null,clock:saved?saved.clock:'a',theme:saved?saved.theme:'auto',motion:saved&&saved.motion||'auto',
+var S={role:saved?saved.role:(SUPER?'oded':null),clock:saved?saved.clock:'a',theme:saved?saved.theme:'auto',motion:saved&&saved.motion||'auto',
  tab:'home',kidSel:'all',homeTab:'week',rideTab:null,view:null,modal:null,open:null,form:null,errs:{},q:{},annTab:'new',notifTab:'alerts',talkDraft:'',talkAct:'',admTab:'dash',sig:'',focus:null,joinAct:'',cards:{},futWeeks:8,flash:null};
 S.chat={msgs:[],draft:''};
 var T0=Date.now();
@@ -271,6 +389,12 @@ function RidiSay(size){
  var d=size>72?84:68;
  return '<div class="ridi-say" data-a="chat" aria-hidden="true" style="left:calc(var(--space-4) + '+d+'px + 10px)"><b>אני רידי,</b><br>סוכן ה-AI החכם שלך</div>';
 }
+/* super user (?super=1): switch between Oded's three views from any screen */
+var VIEWS=[['oded','הורה מסיע'],['admin','מנהל'],['ori','ילד']];
+function superBar(){
+ if(!SUPER||!VIEWS.some(function(v){return v[0]===S.role}))return '';
+ return '<div class="superbar" role="group" aria-label="תצוגה של עודד, משתמש-על"><span>משתמש-על</span>'+VIEWS.map(function(v){return '<button type="button" aria-pressed="'+(S.role===v[0])+'"'+da('login',{k:v[0]})+'>'+v[1]+'</button>'}).join('')+'</div>';
+}
 function Screen(o){
  var size=o.mascot===undefined?72:o.mascot;
  /* the white info bubble is only for the child user; parents and the manager get Ridi's small intro bubble only */
@@ -279,7 +403,7 @@ function Screen(o){
   '<div class="hd-top">'+(o.back?'<button type="button" class="circ" data-a="'+(o.back===true?'back':o.back)+'" aria-label="חזרה">'+ic('fwd',24)+'</button>':'<span class="sp"></span>')+
   '<button type="button" class="demo" data-a="demo">'+ic('sliders',16)+'מצב הדגמה</button>'+
   '<span class="acts">'+(o.actions||'<span class="sp"></span>')+'</span></div>'+
-  (o.kicker?'<div class="kick">'+o.kicker+'</div>':'')+'<h1 class="t1">'+o.title+'</h1>'+(o.chips||'')+
+  (o.kicker?'<div class="kick">'+o.kicker+'</div>':'')+'<h1 class="t1">'+o.title+'</h1>'+(o.chips||'')+superBar()+
   (o.bubble&&o.role==='child'?'<div class="bubble">'+o.bubble+'</div>':'')+
   RidiBtn(size,o.look)+RidiSay(size)+'</header>'+
   '<main class="sheet'+(o.nav?' hasnav':'')+'"><div class="stack">'+o.body+'</div></main>';
@@ -1025,7 +1149,7 @@ function roleSub(a){
 }
 /* the people on the welcome screen are the active login accounts */
 function roleList(){
- return D.accounts.filter(function(a){return a.active&&acctPerson(a)}).map(function(a){return {k:a.who,name:acctPerson(a).name,sub:(FULL&&a.who==='oded')?'גישה מלאה · הורה מסיע, מנהל וילד':roleSub(a),tint:(FULL&&a.who==='oded')?'lilac':acctTint(a)}});
+ return D.accounts.filter(function(a){return a.active&&acctPerson(a)}).map(function(a){return {k:a.who,name:acctPerson(a).name,sub:(FULL&&a.who==='oded')?(SUPER?'משתמש-על':'גישה מלאה')+' · הורה מסיע, מנהל וילד':roleSub(a),tint:(FULL&&a.who==='oded')?'lilac':acctTint(a)}});
 }
 function genPw(){return 'SR-'+Math.random().toString(36).slice(2,8)}
 function digits(s){return String(s||'').replace(/\D/g,'')}
@@ -1403,11 +1527,11 @@ function modalHtml(){
   var th=[['auto','אוטומטי'],['light','בהיר'],['dark','כהה']];
   return wrap('<h2 class="t2">מצב הדגמה</h2><p class="bsm mut">כאן מחליפים משתמש ושעון כדי לנסות את כל המסכים.</p>'+
    '<div class="field"><label for="selRole">'+ic('user')+'משתמש</label><select id="selRole" class="in"><option value="">מסך פתיחה</option>'+roleList().map(function(r){return '<option value="'+r.k+'" '+(S.role===r.k?'selected':'')+'>'+r.name+' · '+r.sub+'</option>'}).join('')+'</select></div>'+
-   (FULL?'<div class="field"><span class="lbl2">'+ic('user')+'תצוגה של עודד</span><div class="seg">'+[['oded','הורה מסיע'],['admin','מנהל'],['ori','ילד']].map(function(t){return '<button type="button" aria-pressed="'+(S.role===t[0])+'"'+da('login',{k:t[0]})+'>'+t[1]+'</button>'}).join('')+'</div><p class="cap mut">עודד הוא הורה מסיע מורשה עם ילד בכל החוגים. כאן עוברים למסך המנהל או למסך הילד שלו.</p></div>':'')+
+   (FULL?'<div class="field"><span class="lbl2">'+ic('user')+'תצוגה של עודד</span><div class="seg">'+VIEWS.map(function(t){return '<button type="button" aria-pressed="'+(S.role===t[0])+'"'+da('login',{k:t[0]})+'>'+t[1]+'</button>'}).join('')+'</div><p class="cap mut">עודד הוא הורה מסיע מורשה עם ילד בכל החוגים. כאן עוברים למסך המנהל או למסך הילד שלו.</p></div>':'')+
    '<div class="field"><label for="selClock">'+ic('clock')+'שעון ההדגמה</label><select id="selClock" class="in">'+CLOCKS.map(function(c){return '<option value="'+c.k+'" '+(S.clock===c.k?'selected':'')+'>'+c.label+'</option>'}).join('')+'</select></div>'+
    '<div class="field"><span class="lbl2">מראה</span><div class="seg">'+th.map(function(t){return '<button type="button" aria-pressed="'+(S.theme===t[0])+'"'+da('theme',{v:t[0]})+'>'+t[1]+'</button>'}).join('')+'</div></div>'+
    '<div class="field"><span class="lbl2">'+ic('sparkle')+'תנועה של רידי</span><div class="seg"><button type="button" aria-pressed="'+(S.motion==='auto')+'"'+da('motion',{v:'auto'})+'>לפי המכשיר</button><button type="button" aria-pressed="'+(S.motion==='on')+'"'+da('motion',{v:'on'})+'>תמיד</button></div><p class="cap mut">'+(reducedMotion()?'המכשיר שלך מבקש להפחית תנועה, ולכן ב"לפי המכשיר" רידי לא זז. בחר "תמיד" כדי לראות אותו מתנדנד.':'המכשיר לא מבקש להפחית תנועה, אז רידי אמור לזוז כל 2 שניות.')+'</p></div>'+
-   Btn('איפוס נתוני הדמה',{v:'danger',sm:true,a:'resetDemo'})+Btn('סגירה',{a:'closeModal'})+'<p class="cap mut" style="text-align:center">גרסה 1020.10 · גרסת בדיקה'+(LIVE?' · מצב היום ומחר':'')+(FULL?' · גישה מלאה':'')+' · רידי: תנועה לפי המכשיר או תמיד</p>');
+   Btn('איפוס נתוני הדמה',{v:'danger',sm:true,a:'resetDemo'})+Btn('סגירה',{a:'closeModal'})+'<p class="cap mut" style="text-align:center">גרסה 1020.10 · גרסת בדיקה'+(LIVE?' · מצב היום ומחר':'')+(SUPER?' · משתמש-על':FULL?' · גישה מלאה':'')+' · רידי: תנועה לפי המכשיר או תמיד</p>');
  }
  return '';
 }
