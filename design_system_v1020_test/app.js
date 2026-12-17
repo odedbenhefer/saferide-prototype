@@ -109,7 +109,7 @@ function addSuper(o){
  /* children */
  o.kids.ori.acts=['bb','judo','art','swim','music','chess','dance','tennis','robot'];
  o.kids.noga={id:'noga',name:'נוגה',acts:['judo','art','dance'],city:TA,area:RA,parent:'oded',addr:'רחוב הדוגמה 8',notes:'',active:true,age:7,gender:'f'};
- o.kids.maya.acts=['bb','art','judo'];o.kids.ron.acts=['art','judo'];o.kids.tamar.acts=['art','bb'];o.kids.yuval.acts=['bb','judo'];
+ o.kids.maya.acts=['bb','art','judo'];o.kids.ron.acts=['art','judo'];o.kids.tamar.acts=['art','bb'];o.kids.yuval.acts=['bb','judo'];o.kids.gal.acts=['bb','art'];
  /* manager states: a rejected parent, an inactive child, a child without a parent, a suspended account and an account without a password */
  o.parents.tal={id:'tal',name:'טל אבני',phone:'050-0000009',email:'tal@example.com',addr:'רחוב הדוגמה 9',city:TA,area:'פלורנטין',drive:false,lic:0,ins:0,bg:0,ver:'1.11.2026',child:'shir'};
  o.kids.shir={id:'shir',name:'שיר אבני',acts:['art'],city:TA,area:'פלורנטין',parent:'tal',addr:'רחוב הדוגמה 9',notes:'אלרגיה לבוטנים',active:false,age:8,gender:'f'};
@@ -182,6 +182,8 @@ function addSuper(o){
  Q('sq14','maya','art','s14','s13','approved','pending');
  Q('sq15','noam','art','s14','s13','pending','pending');
  Q('sq16','tamar','bb','s31','s32','pending','pending');
+ /* a request that waits on a ride that is already full */
+ Q('sq17','gal','art','s12','s15','pending','pending');
  /* seats follow the approved children */
  o.rides.forEach(function(r){
   var taken=r.dchild?1:0;
@@ -267,7 +269,7 @@ function seed0(){
  };
 }
 /* ================= state + persistence ================= */
-var KEY='saferide-v1020-test-d3'+(LIVE?'-live':'')+(SUPER?'-super':'');
+var KEY='saferide-v1020-test-d3'+(LIVE?'-live':'')+(SUPER?'-super2':'');
 function load(){try{var j=JSON.parse(localStorage.getItem(KEY));if(j&&j.D&&j.D.rides)return j}catch(e){}return null}
 var saved=load();
 var D=saved?saved.D:seed();
@@ -498,8 +500,9 @@ function pendingFor(uid){
  D.reqs.forEach(function(q){
   if(reqState(q)==='rejected')return;
   var o=ride(q.out),b=ride(q.back);
-  if(q.so==='pending'&&o.driver===uid&&o.status==='open')l.push({q:q,dir:'out',r:o});
-  if(q.sb==='pending'&&b.driver===uid&&b.status==='open')l.push({q:q,dir:'back',r:b});
+  /* a full ride keeps its pending requests: the driver can still reject them, or approve once a seat frees up */
+  if(q.so==='pending'&&o.driver===uid&&(o.status==='open'||o.status==='full'))l.push({q:q,dir:'out',r:o});
+  if(q.sb==='pending'&&b.driver===uid&&(b.status==='open'||b.status==='full'))l.push({q:q,dir:'back',r:b});
  });
  return l;
 }
@@ -876,7 +879,8 @@ function reqBlock(p){
  return '<div class="rq"><div class="row g3">'+Avatar(kid.name,'blush',44,kid.name)+'<div class="grow"><div class="bs">'+esc(kid.name)+'</div><div class="cap mut">הורה: '+esc(par.name)+' · '+areaIn(kid.area)+'</div></div></div>'+
   '<div class="bsm mut">איסוף משוער '+etaOf(p.r)+'</div>'+
   '<div class="row g2 wrap"><span class="cap mut">הכיוון השני:</span>'+StatusChip(ov==='approved'?'approved':'pending')+'</div>'+
-  '<div class="btns">'+Btn('דחייה',{v:'danger',sm:true,icon:'x',a:'decide',d:{q:q.id,d:p.dir,ok:'0'}})+Btn('אישור',{sm:true,icon:'check',a:'decide',d:{q:q.id,d:p.dir,ok:'1'}})+'</div></div>';
+  (p.r.free<1?'<p class="cap mut">ההסעה מלאה, ולכן אי אפשר לאשר. אפשר לדחות, או להשאיר את הבקשה ממתינה למקום שיתפנה.</p>':'')+
+  '<div class="btns">'+Btn('דחייה',{v:'danger',sm:true,icon:'x',a:'decide',d:{q:q.id,d:p.dir,ok:'0'}})+Btn('אישור',{sm:true,icon:'check',a:'decide',d:{q:q.id,d:p.dir,ok:'1'},dis:p.r.free<1})+'</div></div>';
 }
 function viewRides(){
  var u=me(),h='',role=u.drive?'driver':'parent';
