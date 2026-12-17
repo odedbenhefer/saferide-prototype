@@ -599,8 +599,10 @@ function viewWelcome(){
   '<p class="cap mut" style="text-align:center">גרסת הדגמה. כל הנתונים הם דמה ונשמרים רק במכשיר הזה.</p></div></div>';
 }
 /* ================= shared cards ================= */
+/* who the alert is about: one class, or all of them */
+function annSrc(a){var c=D.acts[a.aud];return a.aud==='all'?'לכלל החוגים':c?c.full:'הודעה מהחוג'}
 function annCard(a){
- return '<div class="card note"><div class="act-hd"><div class="actic" style="background:var(--wait-bg);color:var(--wait-fg)">'+ic('mega',24)+'</div><div class="grow"><h3 class="t4">'+esc(a.title)+'</h3><div class="cap mut">הודעה מהחוג · '+esc(a.when)+'</div></div></div><p class="bsm">'+esc(a.body)+'</p></div>';
+ return '<div class="card note"><div class="act-hd"><div class="actic" style="background:var(--wait-bg);color:var(--wait-fg)">'+ic('mega',24)+'</div><div class="grow"><h3 class="t4">'+esc(a.title)+'</h3><div class="cap mut">'+esc(annSrc(a))+' · '+esc(a.when)+'</div></div></div><p class="bsm">'+esc(a.body)+'</p></div>';
 }
 function sideSub(x){
  var s=x.state==='ok'?StatusChip('approved'):StatusChip('pending'),st=rstat(x.r);
@@ -761,6 +763,7 @@ function talkBody(u){
  var list=D.talk.filter(function(m){return talkVisible(m,u)}).sort(function(a,b){return b.n-a.n}),h='',acts=talkActs(u),sel=acts.indexOf(S.talkAct)>=0?S.talkAct:acts[0],k=kidIn(u,sel,S.kidSel);
  h+='<form class="card talkf" data-submit="talk"><div class="field"><label for="talkAct">'+ic('ball')+'חוג</label><select id="talkAct" class="in">'+acts.map(function(a){return '<option value="'+esc(a)+'"'+(a===sel?' selected':'')+'>'+esc(act(a).full)+'</option>'}).join('')+'</select></div>'+(k?'<p class="cap mut">הילד שיופיע בהודעה: '+esc(k.name)+'</p>':'')+'<div class="field"><label for="talkIn">הודעה לקבוצה</label><textarea id="talkIn" class="in" rows="2" maxlength="'+TALK_MAX+'" placeholder="כתבו הודעה (טקסט בלבד)">'+esc(S.talkDraft)+'</textarea></div>'+
   '<button type="submit" class="btn primary block">'+ic('send')+'שליחה</button></form>';
+ h+='<h2 class="talk-sep">הודעות שנשלחו</h2>';
  h+='<div class="talk" aria-label="הודעות, החדשה ביותר למעלה">'+(list.length?list.map(function(m){return talkBubble(m,u)}).join(''):Empty('mega','עוד אין הודעות','תהיו הראשונים לכתוב.'))+'</div>';
  return h;
 }
@@ -1514,7 +1517,7 @@ function chatItem(it){
 }
 function chatModal(){
  var h='<div class="chat-hd"><span class="rd">'+Ridi(40,'center')+'</span><div class="grow"><h2 class="t3">רידי</h2><div class="cap mut">מציע ומסביר. לא שומר בלי אישור שלך.</div></div><button type="button" class="circ" data-a="closeModal" aria-label="סגירה" style="background:var(--none-bg)">'+ic('x',22)+'</button></div>';
- h+='<div class="msgs" id="msgs" aria-live="polite"><div class="msg bot">'+ic('sparkle',18)+'<span>היי, אני רידי. אפשר לשאול אותי על הסעות, או לבקש שאכין טיוטה. שום דבר לא נשמר בלי אישור שלך.</span></div>';
+ h+='<div class="msgs" id="msgs" aria-live="polite"><div class="msg bot">'+ic('sparkle',18)+'<span>היי אני רידי, סוכן ה-AI החכם שלך.<br>איך אוכל לעזור?</span></div>';
  S.chat.msgs.forEach(function(m){
   if(m.from==='me')h+='<div class="msg me">'+esc(m.text)+'</div>';
   else{h+='<div class="msg bot">'+ic('sparkle',18)+'<span>'+esc(m.text)+'</span></div>';if(m.items.length)h+='<div class="items">'+m.items.map(chatItem).join('')+'</div>'}

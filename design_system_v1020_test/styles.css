@@ -255,7 +255,8 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 .ridi svg{transform-origin:50% 100%}
 @media (prefers-reduced-motion:no-preference){.ridi svg{animation:ridi-wiggle 2s ease-in-out infinite}}
 :root[data-motion="on"] .ridi svg{animation:ridi-wiggle 2s ease-in-out infinite}
-.dialog.chat{padding-top:var(--space-4);gap:var(--space-3);height:min(640px,86vh)}
+.dialog.chat{padding-top:var(--space-4);gap:var(--space-3);max-height:min(640px,86vh)}
+.dialog.chat .msgs{flex:0 1 auto}
 .chat-hd{display:flex;align-items:center;gap:var(--space-3)}
 .chat-hd .rd{width:44px;height:44px;border-radius:var(--r-full);background:var(--tint-aqua);display:flex;align-items:flex-end;justify-content:center;overflow:hidden;flex:none}
 .msgs{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:var(--space-3);padding:var(--space-1) 0}
@@ -340,3 +341,7 @@ select.in{appearance:none;background-image:linear-gradient(45deg,transparent 50%
 
 /* clearer separation between classes and other boxes (18.12.2026): a delicate frame on every card and more air between them */
 .sheet>.stack{gap:var(--space-5)}
+
+/* message board: a delicate divider between writing a message and the messages people sent (18.12.2026) */
+.talk-sep{display:flex;align-items:center;gap:var(--space-3);margin:var(--space-2) 0 0;font:700 13px/18px var(--sans);color:var(--ink-muted)}
+.talk-sep::before,.talk-sep::after{content:"";flex:1;height:1.5px;background:var(--card-line)}
